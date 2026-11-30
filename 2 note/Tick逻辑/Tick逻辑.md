@@ -232,8 +232,26 @@ int32 WINAPI WinMain(...)
 ![image.png](https://gitee.com/lurenjia399/image/raw/master/image/202403241539734.png)
 
 ```cpp
-// FTickTaskManager中的方法
-virtual void StartFrame(UWorld* InWorld, float InDeltaSeconds, ELevelTick InTickType, const TArray<ULevel*>& LevelsToTick) override
+class FTickTaskManager : public FTickTaskManagerInterface
+{
+	/** Global Sequencer														*/
+	FTickTaskSequencer&							TickTaskSequencer;
+	// 这一帧Tick，所有关卡中注册的TickFunction
+	TArray<FTickTaskLevel*>						LevelList;
+	/** tick context **/
+	FTickContext								Context;
+	/** true during the tick phase, when true, tick function adds also go to the newly spawned list. **/
+	bool										bTickNewlySpawned;
+
+	/** true during the tick phase, when true, tick function adds also go to the newly spawned list. **/
+	TArray<FTickFunction*> AllTickFunctions;
+}
+
+virtual void StartFrame(
+	UWorld* InWorld, 
+	float InDeltaSeconds, 
+	ELevelTick InTickType, 
+	const TArray<ULevel*>& LevelsToTick) override
 {
 	// 这些就是设置Tick上下文的一些参数
 	Context.TickGroup = ETickingGroup(0);
@@ -244,7 +262,8 @@ virtual void StartFrame(UWorld* InWorld, float InDeltaSeconds, ELevelTick InTick
 
 	bTickNewlySpawned = true;
 	TickTaskSequencer.StartFrame();//初始化TickTaskSequencer的一些参数
-	FillLevelList(LevelsToTick);//这个方法是将Level中的TickTaskLevel保存起来
+	// 把关卡中注册的TickFunction都取出来，赋值LevelList成员变量
+	FillLevelList(LevelsToTick);
 
 	int32 NumWorkerThread = 0;
 	bool bConcurrentQueue = false;
@@ -263,10 +282,6 @@ virtual void StartFrame(UWorld* InWorld, float InDeltaSeconds, ELevelTick InTick
 			// 这里是执行保存的TickTaskLevel中的QueueAllTicks，下面介绍下
 			LevelList[LevelIndex]->QueueAllTicks();
 		}
-	}
-	else
-	{
-		// 这个else就不看了，反正windows平台肯定会走上边
 	}
 }
 ```
