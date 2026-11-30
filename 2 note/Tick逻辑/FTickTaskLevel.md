@@ -3,7 +3,7 @@
 	FTickTaskSequencer&							TickTaskSequencer;
 	/** Primary list of enabled tick functions **/
 	TSet<FTickFunction*>						AllEnabledTickFunctions;
-	/** Primary list of enabled tick functions **/
+	// 冷却队列，就是个头指针。有了头指针就可以沿着Next指针遍历到处在冷却中的TickFunctions
 	FCoolingDownTickFunctionList				AllCoolingDownTickFunctions;
 	/** Primary list of disabled tick functions **/
 	TSet<FTickFunction*>						AllDisabledTickFunctions;
@@ -33,17 +33,24 @@ int32 StartFrame(const FTickContext& InContext)
 	// tickFunction冷却时间到了，可以参与tick的数量
 	int32 CooldownTicksEnabled = 0;
 	{
-		// Make sure all scheduled Tick Functions that are ready are put into the cooling down state
+		/*
+		1 如果冷却队列为空，就把调度队列中的TickFunction按冷却递增顺序建立起冷却队列。
+		2 如果冷却队列不为空，就把调度队列中的TickFunction插入到冷却队列中。
+		*/
 		ScheduleTickFunctionCooldowns();
 
-		// Determine which cooled down ticks will be enabled this frame
 		float CumulativeCooldown = 0.f;
 		FTickFunction* TickFunction = AllCoolingDownTickFunctions.Head;
+		// 遍历冷却队列
 		while (TickFunction)
 		{
-			if (CumulativeCooldown + TickFunction->InternalData->RelativeTickCooldown >= Context.DeltaSeconds)
+			// 如果当前的冷却时间 >= 帧长，说明这个TickFunction还在冷却中不能执行
+			if (CumulativeCooldown 
+				+ TickFunction->InternalData->RelativeTickCooldown 
+			  >= Context.DeltaSeconds)
 			{
-				TickFunction->InternalData->RelativeTickCooldown -= (Context.DeltaSeconds - CumulativeCooldown);
+				TickFunction->InternalData->RelativeTickCooldown 
+					-= (Context.DeltaSeconds - CumulativeCooldown);
 				break;
 			}
 			CumulativeCooldown += TickFunction->InternalData->RelativeTickCooldown;
@@ -77,8 +84,7 @@ void ScheduleTickFunctionCooldowns()
 		FTickFunction* ComparisonTickFunction = AllCoolingDownTickFunctions.Head;
 		
 		/*
-		1 冷却队列和调度队列都有值才会进入While循环
-		2 
+		1 冷却队列和调度队列都有值才会进入While循环，意思是需要把调度队列中的TickFunction插入到冷却队列中
 		*/
 		while (ComparisonTickFunction 
 			&& RescheduleIndex < TickFunctionsToReschedule.Num())
@@ -89,20 +95,23 @@ void ScheduleTickFunctionCooldowns()
 				+ ComparisonTickFunction->InternalData->RelativeTickCooldown) 
 				  > CooldownTime)
 			{
-				FTickFunction* TickFunction = TickFunctionsToReschedule[RescheduleIndex].TickFunction;
+				FTickFunction* TickFunction = 
+					TickFunctionsToReschedule[RescheduleIndex].TickFunction;
 				check(TickFunction->InternalData->bWasInterval);
 				if (TickFunction->TickState != FTickFunction::ETickState::Disabled)
 				{
-					TickFunction->TickState = FTickFunction::ETickState::CoolingDown;
-					TickFunction->InternalData->RelativeTickCooldown = CooldownTime - CumulativeCooldown;
+					TickFunction->TickState = 
+						FTickFunction::ETickState::CoolingDown;
+					TickFunction->InternalData->RelativeTickCooldown = 
+						CooldownTime - CumulativeCooldown;
 
 					if (PrevComparisonTickFunction)
 					{
-						PrevComparisonTickFunction->InternalData->Next = TickFunction;
+						PrevComparisonTickFunction->InternalData->Next = 
+							TickFunction;
 					}
 					else
 					{
-						check(ComparisonTickFunction == AllCoolingDownTickFunctions.Head);
 						AllCoolingDownTickFunctions.Head = TickFunction;
 					}
 					TickFunction->InternalData->Next = ComparisonTickFunction;
