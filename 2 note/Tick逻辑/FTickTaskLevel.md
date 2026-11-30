@@ -30,7 +30,6 @@ int32 StartFrame(const FTickContext& InContext)
 	Context.World = InContext.World;
 	bTickNewlySpawned = true;
 
-	// tickFunction冷却时间到了，可以参与tick的数量
 	int32 CooldownTicksEnabled = 0;
 	{
 		/*
@@ -44,7 +43,7 @@ int32 StartFrame(const FTickContext& InContext)
 		// 遍历冷却队列
 		while (TickFunction)
 		{
-			// 如果当前的冷却时间 >= 帧长，说明这个TickFunction还在冷却中不能执行
+			// 如果当前的冷却时间 >= 帧长，说明当前遍历到的TickFunction还在冷却中不能执行。不能执行就减少冷却时间，然后break退出循环
 			if (CumulativeCooldown 
 				+ TickFunction->InternalData->RelativeTickCooldown 
 			  >= Context.DeltaSeconds)
@@ -53,116 +52,21 @@ int32 StartFrame(const FTickContext& InContext)
 					-= (Context.DeltaSeconds - CumulativeCooldown);
 				break;
 			}
+			// 没有break退出循环，说明当前遍历到的TickFunction冷却结束了
+			
+			// 增加积累此次遍历的冷却时间
 			CumulativeCooldown += TickFunction->InternalData->RelativeTickCooldown;
-
+			// 改变TickFunction的状态，从冷却状态变到开启状态
 			TickFunction->TickState = FTickFunction::ETickState::Enabled;
+			// 移动Next指针，继续遍历下一个冷却队列中的TickFunction
 			TickFunction = TickFunction->InternalData->Next;
+			// 记录结束冷却状态的TickFunction数量
 			++CooldownTicksEnabled;
 		}
 	}
-
+	// 返回这帧能够执行的TickFunction的数量
 	return AllEnabledTickFunctions.Num() + CooldownTicksEnabled;
 }
 ```
 
-# ScheduleTickFunctionCooldowns
-```cpp
-void ScheduleTickFunctionCooldowns()
-{
-	// 存在需要调度的TickFunction
-	if (TickFunctionsToReschedule.Num() > 0)
-	{
-		// 排序，按冷却时间递增排列
-		TickFunctionsToReschedule.Sort([](const FTickScheduleDetails& A, const FTickScheduleDetails& B)
-		{
-			return A.Cooldown < B.Cooldown;
-		});
-
-		int32 RescheduleIndex = 0;
-		float CumulativeCooldown = 0.f;
-		FTickFunction* PrevComparisonTickFunction = nullptr;
-		FTickFunction* ComparisonTickFunction = AllCoolingDownTickFunctions.Head;
-		
-		/*
-		1 冷却队列和调度队列都有值才会进入While循环，意思是需要把调度队列中的TickFunction插入到冷却队列中
-		*/
-		while (ComparisonTickFunction 
-			&& RescheduleIndex < TickFunctionsToReschedule.Num())
-		{
-			const float CooldownTime = 
-				TickFunctionsToReschedule[RescheduleIndex].Cooldown;
-			if ((CumulativeCooldown 
-				+ ComparisonTickFunction->InternalData->RelativeTickCooldown) 
-				  > CooldownTime)
-			{
-				FTickFunction* TickFunction = 
-					TickFunctionsToReschedule[RescheduleIndex].TickFunction;
-				check(TickFunction->InternalData->bWasInterval);
-				if (TickFunction->TickState != FTickFunction::ETickState::Disabled)
-				{
-					TickFunction->TickState = 
-						FTickFunction::ETickState::CoolingDown;
-					TickFunction->InternalData->RelativeTickCooldown = 
-						CooldownTime - CumulativeCooldown;
-
-					if (PrevComparisonTickFunction)
-					{
-						PrevComparisonTickFunction->InternalData->Next = 
-							TickFunction;
-					}
-					else
-					{
-						AllCoolingDownTickFunctions.Head = TickFunction;
-					}
-					TickFunction->InternalData->Next = ComparisonTickFunction;
-					PrevComparisonTickFunction = TickFunction;
-					ComparisonTickFunction->InternalData->RelativeTickCooldown -= TickFunction->InternalData->RelativeTickCooldown;
-					CumulativeCooldown += TickFunction->InternalData->RelativeTickCooldown;
-				}
-				++RescheduleIndex;
-			}
-			else
-			{
-				CumulativeCooldown += ComparisonTickFunction->InternalData->RelativeTickCooldown;
-				PrevComparisonTickFunction = ComparisonTickFunction;
-				ComparisonTickFunction = ComparisonTickFunction->InternalData->Next;
-			}
-		}
-		
-		/*
-		1 遍历调度队列里面的TickFunction。
-		2 计算RelativeTickCooldown，每个TickFunction的相对冷却时间，TickFunction是按时间递增排序的，自己的相对冷却时间就是减去前所有TickFunction的冷却时间之和。
-		3 设置AllCoolingDownTickFunctions冷却队列的头指针，从头指针出发沿着InternalData->Next指针，就能遍历到冷却队列的所有内容。冷却队列只是一个头指针，名称叫队列而已。
-		*/
-		for ( ; RescheduleIndex < TickFunctionsToReschedule.Num(); 
-			++RescheduleIndex)
-		{
-			FTickFunction* TickFunction = 
-				TickFunctionsToReschedule[RescheduleIndex].TickFunction;
-			if (TickFunction->TickState != FTickFunction::ETickState::Disabled)
-			{
-				const float CooldownTime = 
-					TickFunctionsToReschedule[RescheduleIndex].Cooldown;
-				TickFunction->TickState = FTickFunction::ETickState::CoolingDown;
-				TickFunction->InternalData->RelativeTickCooldown = 
-					CooldownTime - CumulativeCooldown;
-				TickFunction->InternalData->Next = nullptr;
-				if (PrevComparisonTickFunction)
-				{
-					PrevComparisonTickFunction->InternalData->Next = TickFunction;
-				}
-				else
-				{
-					AllCoolingDownTickFunctions.Head = TickFunction;
-				}
-				PrevComparisonTickFunction = TickFunction;
-				CumulativeCooldown += 
-					TickFunction->InternalData->RelativeTickCooldown;
-			}
-		}
-		
-		// 清除调度队列，处理完调度队列的内容，这一帧就清除掉。
-		TickFunctionsToReschedule.Reset();
-	}
-}
-```
+# 
