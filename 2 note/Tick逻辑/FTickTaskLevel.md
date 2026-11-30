@@ -124,21 +124,19 @@ void ScheduleTickFunctionCooldowns()
 		1 遍历调度队列里面的TickFunction。
 		2 计算RelativeTickCooldown，每个TickFunction的相对冷却时间，TickFunction是按时间递增排序的，自己的相对冷却时间就是减去前所有TickFunction的冷却时间之和。
 		3 设置AllCoolingDownTickFunctions冷却队列的头指针，从头指针出发沿着InternalData->Next指针，就能遍历到冷却队列的所有内容。冷却队列只是一个头指针，名称叫队列而已。
-		4 清除调度队列，处理完调度队列的内容，这一帧就清除掉。
 		*/
-		
 		for ( ; RescheduleIndex < TickFunctionsToReschedule.Num(); 
 			++RescheduleIndex)
 		{
-			FTickFunction* TickFunction = TickFunctionsToReschedule[RescheduleIndex].TickFunction;
-			checkSlow(TickFunction);
+			FTickFunction* TickFunction = 
+				TickFunctionsToReschedule[RescheduleIndex].TickFunction;
 			if (TickFunction->TickState != FTickFunction::ETickState::Disabled)
 			{
-				const float CooldownTime = TickFunctionsToReschedule[RescheduleIndex].Cooldown;
-
+				const float CooldownTime = 
+					TickFunctionsToReschedule[RescheduleIndex].Cooldown;
 				TickFunction->TickState = FTickFunction::ETickState::CoolingDown;
-				TickFunction->InternalData->RelativeTickCooldown = CooldownTime - CumulativeCooldown;
-
+				TickFunction->InternalData->RelativeTickCooldown = 
+					CooldownTime - CumulativeCooldown;
 				TickFunction->InternalData->Next = nullptr;
 				if (PrevComparisonTickFunction)
 				{
@@ -146,14 +144,15 @@ void ScheduleTickFunctionCooldowns()
 				}
 				else
 				{
-					check(ComparisonTickFunction == AllCoolingDownTickFunctions.Head);
 					AllCoolingDownTickFunctions.Head = TickFunction;
 				}
 				PrevComparisonTickFunction = TickFunction;
-
-				CumulativeCooldown += TickFunction->InternalData->RelativeTickCooldown;
+				CumulativeCooldown += 
+					TickFunction->InternalData->RelativeTickCooldown;
 			}
 		}
+		
+		// 清除调度队列，处理完调度队列的内容，这一帧就清除掉。
 		TickFunctionsToReschedule.Reset();
 	}
 }
