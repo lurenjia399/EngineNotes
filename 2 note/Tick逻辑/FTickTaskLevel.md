@@ -1,7 +1,7 @@
 ```cpp
 	/** Global Sequencer														*/
 	FTickTaskSequencer&							TickTaskSequencer;
-	/** Primary list of enabled tick functions **/
+	// 存储TickFunction的数组
 	TSet<FTickFunction*>						AllEnabledTickFunctions;
 	// 冷却队列，就是个头指针。有了头指针就可以沿着Next指针遍历到处在冷却中的TickFunctions
 	FCoolingDownTickFunctionList				AllCoolingDownTickFunctions;
@@ -9,11 +9,11 @@
 	TSet<FTickFunction*>						AllDisabledTickFunctions;
 	// 需要调度的TickFunction，可以通过`SetComponentTickIntervalAndCooldown`方法添加到数组中，表示当前帧立刻修改TickFunction的TickInterval
 	TArrayWithThreadsafeAdd<FTickScheduleDetails> TickFunctionsToReschedule;
-	/** List of tick functions added during a tick phase; these items are also duplicated in AllLiveTickFunctions for future frames **/
+	// 在Tick期间添加的TickFunction，除了会添加到AllEnabledTickFunctions数组中，也会添加到NewlySpawnedTickFunctions中
 	TSet<FTickFunction*>						NewlySpawnedTickFunctions;
 	// 每帧Tick的上下文，包括tick类型，tick的线程，tick的world等等
 	FTickContext								Context;
-	/** true during the tick phase, when true, tick function adds also go to the newly spawned list. **/
+	// 在StartFrame设为true，EndFrame设为false，表示在Tick执行期间。在Tick执行期间添加新的TickFunction，就会放在NewlySpawnedTickFunctions这个数组中
 	bool										bTickNewlySpawned;
 ```
 
