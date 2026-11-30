@@ -7,7 +7,7 @@
 	FCoolingDownTickFunctionList				AllCoolingDownTickFunctions;
 	/** Primary list of disabled tick functions **/
 	TSet<FTickFunction*>						AllDisabledTickFunctions;
-	/** Utility array to avoid memory reallocations when collecting functions to reschedule **/
+	// 需要调度的TickFunction，可以通过`SetComponentTickIntervalAndCooldown`方法添加到数组中，表示当前帧立刻修改TickFunction的TickInterval
 	TArrayWithThreadsafeAdd<FTickScheduleDetails> TickFunctionsToReschedule;
 	/** List of tick functions added during a tick phase; these items are also duplicated in AllLiveTickFunctions for future frames **/
 	TSet<FTickFunction*>						NewlySpawnedTickFunctions;
@@ -55,5 +55,93 @@ int32 StartFrame(const FTickContext& InContext)
 	}
 
 	return AllEnabledTickFunctions.Num() + CooldownTicksEnabled;
+}
+```
+
+# ScheduleTickFunctionCooldowns
+```cpp
+void ScheduleTickFunctionCooldowns()
+{
+	// 存在需要调度的TickFunction
+	if (TickFunctionsToReschedule.Num() > 0)
+	{
+		// 排序，按冷却时间递增排列
+		TickFunctionsToReschedule.Sort([](const FTickScheduleDetails& A, const FTickScheduleDetails& B)
+		{
+			return A.Cooldown < B.Cooldown;
+		});
+
+		int32 RescheduleIndex = 0;
+		float CumulativeCooldown = 0.f;
+		FTickFunction* PrevComparisonTickFunction = nullptr;
+		FTickFunction* ComparisonTickFunction = AllCoolingDownTickFunctions.Head;
+		
+		/*
+		1 冷却队列和调度队列都有值才会进入While循环
+		*/
+		while (ComparisonTickFunction 
+			&& RescheduleIndex < TickFunctionsToReschedule.Num())
+		{
+			const float CooldownTime = TickFunctionsToReschedule[RescheduleIndex].Cooldown;
+			if ((CumulativeCooldown + ComparisonTickFunction->InternalData->RelativeTickCooldown) > CooldownTime)
+			{
+				FTickFunction* TickFunction = TickFunctionsToReschedule[RescheduleIndex].TickFunction;
+				check(TickFunction->InternalData->bWasInterval);
+				if (TickFunction->TickState != FTickFunction::ETickState::Disabled)
+				{
+					TickFunction->TickState = FTickFunction::ETickState::CoolingDown;
+					TickFunction->InternalData->RelativeTickCooldown = CooldownTime - CumulativeCooldown;
+
+					if (PrevComparisonTickFunction)
+					{
+						PrevComparisonTickFunction->InternalData->Next = TickFunction;
+					}
+					else
+					{
+						check(ComparisonTickFunction == AllCoolingDownTickFunctions.Head);
+						AllCoolingDownTickFunctions.Head = TickFunction;
+					}
+					TickFunction->InternalData->Next = ComparisonTickFunction;
+					PrevComparisonTickFunction = TickFunction;
+					ComparisonTickFunction->InternalData->RelativeTickCooldown -= TickFunction->InternalData->RelativeTickCooldown;
+					CumulativeCooldown += TickFunction->InternalData->RelativeTickCooldown;
+				}
+				++RescheduleIndex;
+			}
+			else
+			{
+				CumulativeCooldown += ComparisonTickFunction->InternalData->RelativeTickCooldown;
+				PrevComparisonTickFunction = ComparisonTickFunction;
+				ComparisonTickFunction = ComparisonTickFunction->InternalData->Next;
+			}
+		}
+		for ( ; RescheduleIndex < TickFunctionsToReschedule.Num(); ++RescheduleIndex)
+		{
+			FTickFunction* TickFunction = TickFunctionsToReschedule[RescheduleIndex].TickFunction;
+			checkSlow(TickFunction);
+			if (TickFunction->TickState != FTickFunction::ETickState::Disabled)
+			{
+				const float CooldownTime = TickFunctionsToReschedule[RescheduleIndex].Cooldown;
+
+				TickFunction->TickState = FTickFunction::ETickState::CoolingDown;
+				TickFunction->InternalData->RelativeTickCooldown = CooldownTime - CumulativeCooldown;
+
+				TickFunction->InternalData->Next = nullptr;
+				if (PrevComparisonTickFunction)
+				{
+					PrevComparisonTickFunction->InternalData->Next = TickFunction;
+				}
+				else
+				{
+					check(ComparisonTickFunction == AllCoolingDownTickFunctions.Head);
+					AllCoolingDownTickFunctions.Head = TickFunction;
+				}
+				PrevComparisonTickFunction = TickFunction;
+
+				CumulativeCooldown += TickFunction->InternalData->RelativeTickCooldown;
+			}
+		}
+		TickFunctionsToReschedule.Reset();
+	}
 }
 ```
