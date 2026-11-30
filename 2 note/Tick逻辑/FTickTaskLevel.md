@@ -73,3 +73,48 @@ int32 StartFrame(const FTickContext& InContext)
 3 遍历冷却队列，更新其中的冷却时间，改变冷却结束的TickFunction状态。
 4 返回冷却结束的TickFunction数量。
 5 注意冷却队列的实现，TickFunction的相对冷却时间。
+
+# QueueAllTicks
+```cpp
+void QueueAllTicks()
+{
+	FTickTaskSequencer& TTS = FTickTaskSequencer::Get();
+
+	// Only use the lower 32 bits of the frame counter
+	uint32 CurrentFrameCounter = (uint32)GFrameCounter;
+	
+	for (TSet<FTickFunction*>::TIterator It(AllEnabledTickFunctions); It; ++It)
+	{
+		FTickFunction* TickFunction = *It;
+		if (!TTS.HasBeenVisited(TickFunction, CurrentFrameCounter))
+		{
+			TickFunction->QueueTickFunction(TTS, Context);
+		}
+
+		if (TickFunction->TickInterval > 0.f)
+		{
+			It.RemoveCurrent();
+			RescheduleForInterval(TickFunction, TickFunction->TickInterval);
+		}
+	}
+	int32 EnabledCooldownTicks = 0;
+	float CumulativeCooldown = 0.f;
+	while (FTickFunction* TickFunction = AllCoolingDownTickFunctions.Head)
+	{
+		if (TickFunction->TickState == FTickFunction::ETickState::Enabled)
+		{
+			CumulativeCooldown += TickFunction->InternalData->RelativeTickCooldown;
+			if (!TTS.HasBeenVisited(TickFunction, CurrentFrameCounter))
+			{
+				TickFunction->QueueTickFunction(TTS, Context);
+			}
+			RescheduleForInterval(TickFunction, TickFunction->TickInterval - (Context.DeltaSeconds - CumulativeCooldown)); // Give credit for any overrun
+			AllCoolingDownTickFunctions.Head = TickFunction->InternalData->Next;
+		}
+		else
+		{
+			break;
+		}
+	}
+}
+```
