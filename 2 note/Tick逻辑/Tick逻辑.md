@@ -270,13 +270,12 @@ virtual void StartFrame(
 	// 这里省略了对bConcurrentQueue的赋值，在windows就是false
 	if (!bConcurrentQueue)
 	{
+		// 这里是执行保存的TickTaskLevel中的StartFrame，找出这一帧需要执行的TickFunction数量
 		int32 TotalTickFunctions = 0;
 		for( int32 LevelIndex = 0; LevelIndex < LevelList.Num(); LevelIndex++ )
 		{
-			// 这里是执行保存的TickTaskLevel中的StartFrame，也是执行写初始化吧
 			TotalTickFunctions += LevelList[LevelIndex]->StartFrame(Context);
 		}
-		// 省略了两个有关统计的宏
 		for( int32 LevelIndex = 0; LevelIndex < LevelList.Num(); LevelIndex++ )
 		{
 			// 这里是执行保存的TickTaskLevel中的QueueAllTicks，下面介绍下
