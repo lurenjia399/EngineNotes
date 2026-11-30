@@ -68,5 +68,8 @@ int32 StartFrame(const FTickContext& InContext)
 	return AllEnabledTickFunctions.Num() + CooldownTicksEnabled;
 }
 ```
-
-# 
+1 把调度队列中的内容根据冷却时间递增排序，把排序结果放到冷却队列中。调度队列的添加时通过SetComponentTickIntervalAndCooldown方法
+2 冷却队列只会记录一个Head头指针，通过记录TickFunction中的Next指针来串起冷却队列。
+3 遍历冷却队列，更新其中的冷却时间，改变冷却结束的TickFunction状态。
+4 返回冷却结束的TickFunction数量。
+5 注意冷却队列的实现，TickFunction的相对冷却时间。
