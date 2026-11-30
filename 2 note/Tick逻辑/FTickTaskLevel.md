@@ -8,7 +8,7 @@
 	/** Primary list of disabled tick functions **/
 	TSet<FTickFunction*>						AllDisabledTickFunctions;
 	/** Utility array to avoid memory reallocations when collecting functions to reschedule **/
-	TArrayWithThreadsafeAdd<FTickScheduleDetails>				TickFunctionsToReschedule;
+	TArrayWithThreadsafeAdd<FTickScheduleDetails> TickFunctionsToReschedule;
 	/** List of tick functions added during a tick phase; these items are also duplicated in AllLiveTickFunctions for future frames **/
 	TSet<FTickFunction*>						NewlySpawnedTickFunctions;
 	// 每帧Tick的上下文，包括tick类型，tick的线程，tick的world等等
