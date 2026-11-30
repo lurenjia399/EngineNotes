@@ -100,34 +100,31 @@ void FTickFunction::RegisterTickFunction(ULevel* Level)
 // ULevel* InLevel ->>>>>>>>> actor所处的Level
 // FTickFunction* TickFunction ->>>>>>>> actor身上挂着的TickFunction
 void AddTickFunction(ULevel* InLevel, FTickFunction* TickFunction)
-	{
-		check(TickFunction->TickGroup >= 0 && TickFunction->TickGroup < TG_NewlySpawned); // You may not schedule a tick in the newly spawned group...they can only end up there if they are spawned late in a frame.
-		FTickTaskLevel* Level = TickTaskLevelForLevel(InLevel);
-		Level->AddTickFunction(TickFunction);
-		TickFunction->InternalData->TickTaskLevel = Level;//这边加个关联，取得时候好取吧
-	}
+{
+	FTickTaskLevel* Level = TickTaskLevelForLevel(InLevel);
+	Level->AddTickFunction(TickFunction);
+	TickFunction->InternalData->TickTaskLevel = Level;//这边加个关联，取得时候好取吧
+}
 
 // FTickTaskLevel的方法
 void AddTickFunction(FTickFunction* TickFunction)
+{
+	if (TickFunction->TickState == FTickFunction::ETickState::Enabled)
 	{
-		check(!HasTickFunction(TickFunction));
-		if (TickFunction->TickState == FTickFunction::ETickState::Enabled)
+		// 保存到最主要的ticktasklevel里面的所有能够tick的TickFunctions数组
+		AllEnabledTickFunctions.Add(TickFunction);// 把tickfunction保存到数组中
+		if (bTickNewlySpawned)
 		{
-			// 保存到最主要的ticktasklevel里面的所有能够tick的TickFunctions数组
-			AllEnabledTickFunctions.Add(TickFunction);// 把tickfunction保存到数组中
-			if (bTickNewlySpawned)
-			{
-				// 这个看上去就是再tick的时候添加了tickFunction,就把它也添加到这里里面
-				NewlySpawnedTickFunctions.Add(TickFunction);// 把tickfunction保存到数组中
-			}
-		}
-		else
-		{
-			check(TickFunction->TickState == FTickFunction::ETickState::Disabled);
-			// 这个当前就是不进行tick的TickFunctions数组
-			AllDisabledTickFunctions.Add(TickFunction);// 把tickfunction保存到数组中
+			// 这个看上去就是再tick的时候添加了tickFunction,就把它也添加到这里里面
+			NewlySpawnedTickFunctions.Add(TickFunction);// 把tickfunction保存到数组中
 		}
 	}
+	else
+	{
+		// 这个当前就是不进行tick的TickFunctions数组
+		AllDisabledTickFunctions.Add(TickFunction);// 把tickfunction保存到数组中
+	}
+}
 ```
 4 通过AddTickFunction方法将Actor的TickFunction绑定到Actor所处的Level的TickTaskLevel上面，绑定的具体操作就是把TickFunction保存到相应的数组中去。
 5 注意Actor的Tick和Component的Tick没有顺序关系，他们都是通过FTickFunction::RegisterTickFunction这个方法来将TickFunction绑定到Level里面的，Actor和身上挂的Component之间的Tick也没有关系，要是有关系MovementComponent也不会在注册的时候绑定和Owner之间的依赖了。
@@ -238,10 +235,8 @@ int32 WINAPI WinMain(...)
 // FTickTaskManager中的方法
 virtual void StartFrame(UWorld* InWorld, float InDeltaSeconds, ELevelTick InTickType, const TArray<ULevel*>& LevelsToTick) override
 {
-	//省略了无关的
-	
 	// 这些就是设置Tick上下文的一些参数
-	Context.TickGroup = ETickingGroup(0); // reset this to the start tick group
+	Context.TickGroup = ETickingGroup(0);
 	Context.DeltaSeconds = InDeltaSeconds;
 	Context.TickType = InTickType;
 	Context.Thread = ENamedThreads::GameThread;
