@@ -78,12 +78,16 @@ void ScheduleTickFunctionCooldowns()
 		
 		/*
 		1 冷却队列和调度队列都有值才会进入While循环
+		2 
 		*/
 		while (ComparisonTickFunction 
 			&& RescheduleIndex < TickFunctionsToReschedule.Num())
 		{
-			const float CooldownTime = TickFunctionsToReschedule[RescheduleIndex].Cooldown;
-			if ((CumulativeCooldown + ComparisonTickFunction->InternalData->RelativeTickCooldown) > CooldownTime)
+			const float CooldownTime = 
+				TickFunctionsToReschedule[RescheduleIndex].Cooldown;
+			if ((CumulativeCooldown 
+				+ ComparisonTickFunction->InternalData->RelativeTickCooldown) 
+				  > CooldownTime)
 			{
 				FTickFunction* TickFunction = TickFunctionsToReschedule[RescheduleIndex].TickFunction;
 				check(TickFunction->InternalData->bWasInterval);
@@ -115,7 +119,15 @@ void ScheduleTickFunctionCooldowns()
 				ComparisonTickFunction = ComparisonTickFunction->InternalData->Next;
 			}
 		}
-		for ( ; RescheduleIndex < TickFunctionsToReschedule.Num(); ++RescheduleIndex)
+		
+		/*
+		1 遍历调度队列里面的TickFunction
+		2 计算RelativeTickCooldown，每个TickFunction的相对冷却时间，TickFunction是按时间递增排序的，自己的相对冷却时间就是减去前所有TickFunction的冷却时间之和
+		3 
+		*/
+		
+		for ( ; RescheduleIndex < TickFunctionsToReschedule.Num(); 
+			++RescheduleIndex)
 		{
 			FTickFunction* TickFunction = TickFunctionsToReschedule[RescheduleIndex].TickFunction;
 			checkSlow(TickFunction);
