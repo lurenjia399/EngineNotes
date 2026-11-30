@@ -78,14 +78,16 @@ int32 StartFrame(const FTickContext& InContext)
 ```cpp
 void QueueAllTicks()
 {
-	FTickTaskSequencer& TTS = FTickTaskSequencer::Get();
-
-	// Only use the lower 32 bits of the frame counter
-	uint32 CurrentFrameCounter = (uint32)GFrameCounter;
-	
+	/*
+	1 遍历AllEnabledTickFunctions数组
+	2 
+	3 如果TickFunction有Tick间隔，就把TickFunction放到调度队列中，等下一次Tick执行StartFrame的时候处理调度队列
+	*/
 	for (TSet<FTickFunction*>::TIterator It(AllEnabledTickFunctions); It; ++It)
 	{
 		FTickFunction* TickFunction = *It;
+		
+		// 通过原子变量TickVisitedGFrameCounter来记录当前帧是否处理过TickFunction
 		if (!TTS.HasBeenVisited(TickFunction, CurrentFrameCounter))
 		{
 			TickFunction->QueueTickFunction(TTS, Context);
@@ -97,6 +99,7 @@ void QueueAllTicks()
 			RescheduleForInterval(TickFunction, TickFunction->TickInterval);
 		}
 	}
+	
 	int32 EnabledCooldownTicks = 0;
 	float CumulativeCooldown = 0.f;
 	while (FTickFunction* TickFunction = AllCoolingDownTickFunctions.Head)
