@@ -129,4 +129,8 @@ FTickBatchInfo* QueueOrBatchTickTask(
 	bAllowTickBatching这个是TickFunction中的成员变量，true可以合批。
 	bRunOnAnyThread这个是TickFunction中的成员变量，false可以合批。
 	bHighPriority这个是TickFunction中的成员变量，false可以合批。
-	StartGroup==EndGroup，开始组和结束组必须相等，才可以合批。
+	StartGroupEndGroup，开始组和结束组必须相等，才可以合批。
+# ReleaseTickGroup
+```cpp
+
+```
