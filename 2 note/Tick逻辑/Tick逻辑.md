@@ -270,7 +270,7 @@ virtual void StartFrame(
 	// 这里省略了对bConcurrentQueue的赋值，在windows就是false
 	if (!bConcurrentQueue)
 	{
-		// 这里是执行保存的TickTaskLevel中的StartFrame，找出这一帧需要执行的TickFunction数量
+		// 这里是执行保存的TickTaskLevel中的StartFrame
 		int32 TotalTickFunctions = 0;
 		for( int32 LevelIndex = 0; LevelIndex < LevelList.Num(); LevelIndex++ )
 		{
@@ -284,151 +284,11 @@ virtual void StartFrame(
 	}
 }
 ```
-3 首先会对Context进行个赋值，初始化TickTaskSequencer这个变量，然后将参数中的Level中TickTaskLevel保存到LevelList变量中，然后对其执行StartFrame和QueueAllTicks方法。
-```cpp
-// FTickTaskLevel中的方法
-void QueueAllTicks()
-	{
-		FTickTaskSequencer& TTS = FTickTaskSequencer::Get();
-		// 遍历AllEnabledTickFunctions数组，这个数组是在注册的是否赋值的
-		// [[Tick逻辑#1 Actor/Component Tick注册]]
-		for (TSet<FTickFunction*>::TIterator It(AllEnabledTickFunctions); It; ++It)
-		{
-			FTickFunction* TickFunction = *It;
-			TickFunction->QueueTickFunction(TTS, Context); // 关键方法
-			//当前这个Tickfunction还不能Tick，Tick时间还没到，放到TickFunctionsToReschedule数组里面，在World::tick的最后一行会执行EndFrame方法会对TickFunctionsToReschedule数组进行处理，通过TickFunctions中的InternalData这个结构的next指针串成链表的形式，链表的头指针是AllCoolingDownTickFunctions.Head是头指针
-			if (TickFunction->TickInterval > 0.f)
-			{
-				It.RemoveCurrent();
-				RescheduleForInterval(TickFunction, TickFunction->TickInterval);
-			}
-		}
-		// 处理一遍处在cd的TickFunction
-		int32 EnabledCooldownTicks = 0;
-		float CumulativeCooldown = 0.f;
-		while (FTickFunction* TickFunction = AllCoolingDownTickFunctions.Head)
-		{
-			if (TickFunction->TickState == FTickFunction::ETickState::Enabled)
-			{
-				CumulativeCooldown += TickFunction->InternalData->RelativeTickCooldown;
-				TickFunction->QueueTickFunction(TTS, Context);// 关键方法
-				RescheduleForInterval(TickFunction, TickFunction->TickInterval - (Context.DeltaSeconds - CumulativeCooldown)); // Give credit for any overrun
-				AllCoolingDownTickFunctions.Head = TickFunction->InternalData->Next;
-			}
-			else
-			{
-				break;
-			}
-		}
-	}
-
-// 设置标志位，缓存到数组中
-void RescheduleForInterval(FTickFunction* TickFunction, float InInterval)
-	{
-		TickFunction->InternalData->bWasInterval = true;
-		TickFunctionsToReschedule.Add(FTickScheduleDetails(TickFunction, InInterval));
-	}
-```
-4 首先会遍历所有可Tick的TickFunctions，执行QueueTickFunction方法，然后将为到时间的TickFunction放到TickFunctionsToReschedule数组中（在World::tick的最后一行会执行EndFrame方法会对TickFunctionsToReschedule数组进行处理，通过TickFunctions中的InternalData这个结构的next指针串成链表的形式，链表的头指针是AllCoolingDownTickFunctions.Head是头指针），然后遍历AllCoolingDownTickFunctions这个链表，都执行一遍QueueTickFunction方法。
-```cpp
-void FTickFunction::QueueTickFunction(FTickTaskSequencer& TTS, const struct FTickContext& TickContext)
-{
-	checkSlow(TickContext.Thread == ENamedThreads::GameThread); // we assume same thread here
-	check(IsTickFunctionRegistered());
-
-	if (InternalData->TickVisitedGFrameCounter != GFrameCounter)
-	{
-		InternalData->TickVisitedGFrameCounter = GFrameCounter;
-		if (TickState != FTickFunction::ETickState::Disabled)
-		{
-			ETickingGroup MaxPrerequisiteTickGroup =  ETickingGroup(0);
-
-			FGraphEventArray TaskPrerequisites;
-			// 这部分代码很多省略掉
-			// 这部分执行的代码很多，总的来说就是一个后序的递归遍历，目的是得到两个变量MaxPrerequisiteTickGroup和TaskPrerequisites，这两个变量是Prerequisites中最大的TickGroup和（里面存的是TickFunction的Task指针）
-
-			// 这部分代码很多省略掉
-			// 下面这一个大部分就是计算ActualStartTickGroup和ActualEndTickGroup变量，这两个变量需要考虑Prerequisites中的值，所以有可能和开始设置时不符
-
-			// 这边时最终的核心方法，后面介绍下
-			if (TickState == FTickFunction::ETickState::Enabled)
-			{
-				TTS.QueueTickTask(&TaskPrerequisites, this, TickContext);
-			}
-		}
-		InternalData->TickQueuedGFrameCounter = GFrameCounter;
-	}
-}
-```
-5 通过递归的方式遍历TickFunction中的Prerequisites数组，找到其最大的TickGroup并复制给ActualStartTickGroup和ActualEndTickGroup，其中还有写细微的调整。
-```cpp
-	// FTickTaskSequencer中的方法
-	FORCEINLINE void QueueTickTask(const FGraphEventArray* Prerequisites, FTickFunction* TickFunction, const FTickContext& TickContext)
-	{
-		StartTickTask(Prerequisites, TickFunction, TickContext);
-		TGraphTask<FTickFunctionTask>* Task = (TGraphTask<FTickFunctionTask>*)TickFunction->InternalData->TaskPointer;
-		AddTickTaskCompletion(TickFunction->InternalData->ActualStartTickGroup, TickFunction->InternalData->ActualEndTickGroup, Task, TickFunction->bHighPriority);
-	}
-
-```
-6 执行了StartTickTask和AddTickTaskCompletion方法，前者创建了Task后者将Task存储到TickTasks或者是HiPriTickTasks数组中。
-
-```cpp
-// FTickTaskSequencer中的方法
-	FORCEINLINE void StartTickTask(const FGraphEventArray* Prerequisites, FTickFunction* TickFunction, const FTickContext& TickContext)
-	{
-		checkSlow(TickFunction->InternalData);
-		checkSlow(TickFunction->InternalData->ActualStartTickGroup >=0 && TickFunction->InternalData->ActualStartTickGroup < TG_MAX);
-
-		FTickContext UseContext = TickContext;
-
-		bool bIsOriginalTickGroup = (TickFunction->InternalData->ActualStartTickGroup == TickFunction->TickGroup);
-
-		// 确定使用的线程
-		if (TickFunction->bRunOnAnyThread && bAllowConcurrentTicks && bIsOriginalTickGroup)
-		{
-			if (TickFunction->bHighPriority)
-			{
-				UseContext.Thread = CPrio_HiPriAsyncTickTaskPriority.Get();
-			}
-			else
-			{
-				UseContext.Thread = CPrio_NormalAsyncTickTaskPriority.Get();
-			}
-		}
-		else
-		{
-			UseContext.Thread = ENamedThreads::SetTaskPriority(ENamedThreads::GameThread, TickFunction->bHighPriority ? ENamedThreads::HighTaskPriority : ENamedThreads::NormalTaskPriority);
-		}
-		// 创建新的Task并将指针赋值给TaskPointer
-		TickFunction->InternalData->TaskPointer = TGraphTask<FTickFunctionTask>::CreateTask(Prerequisites, TickContext.Thread).ConstructAndHold(TickFunction, &UseContext, bLogTicks, bLogTicksShowPrerequistes);
-	}
-```
-7 知道是设置线程，创建Task。
-```cpp
-// FTickTaskSequencer中的方法
-FORCEINLINE void AddTickTaskCompletion(ETickingGroup StartTickGroup, ETickingGroup EndTickGroup, TGraphTask<FTickFunctionTask>* Task, bool bHiPri)
-	{
-		checkSlow(StartTickGroup >=0 && StartTickGroup < TG_MAX && EndTickGroup >=0 && EndTickGroup < TG_MAX && StartTickGroup <= EndTickGroup);
-		if (bHiPri)
-		{
-			HiPriTickTasks[StartTickGroup][EndTickGroup].Add(Task);
-		}
-		else
-		{
-			TickTasks[StartTickGroup][EndTickGroup].Add(Task);
-		}
-		new (TickCompletionEvents[EndTickGroup]) FGraphEventRef(Task->GetCompletionEvent());
-	}
-
-```
-8 将7中创建的Task保存到HiPriTickTasks或者是TickTasks数组中（这两个二维数组的索引是StartTickGroup和EndTickGroup），还用了placement的方式在TickCompletionEvents数组（这个一维数组的索引是EndTickGroup）的地方new了FGraphEventRef，作用感觉上是保存了Task是否完成的事件？。
+3 首先会对Context进行个赋值，初始化TickTaskSequencer这个变量，然后将参数中的Level中TickTaskLevel保存到LevelList变量中，然后对其执行StartFrame和QueueAllTicks方法，StartFrame方法参考[[FTickTaskLevel#StartFrame]]，QueueAllTicks方法参考[[FTickTaskLevel#QueueAllTicks]]
 
 ![image.png](https://gitee.com/lurenjia399/image/raw/master/image/202403241755877.png)
 
 9 这个是 https://zhuanlan.zhihu.com/p/412418542 这个里面的图，也画出了我描述的StartFrame的过程借用一下
-
-10 还有点小问题，EndTickGroup有什么用？可能和具体task什么时候执行有关?后面看多线程的时候在总结下。
 
 ## RunTickGroup
 
