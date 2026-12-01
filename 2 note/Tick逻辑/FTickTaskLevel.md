@@ -100,7 +100,7 @@ void QueueAllTicks()
 			RescheduleForInterval(TickFunction, TickFunction->TickInterval);
 		}
 	}
-	
+	// 遍历冷却队列，操作和上边一样。给每个
 	int32 EnabledCooldownTicks = 0;
 	float CumulativeCooldown = 0.f;
 	while (FTickFunction* TickFunction = AllCoolingDownTickFunctions.Head)
