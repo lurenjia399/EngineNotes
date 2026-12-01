@@ -161,10 +161,11 @@ void ReleaseTickGroup(
 		ensure(TickToManualDispatch->DispatchManually());
 	}
 	TicksToManualDispatch.Reset();
+
 	
 	if (bBlockTillComplete || bSingleThreadMode)
 	{
-		SCOPE_CYCLE_COUNTER(STAT_ReleaseTickGroup_Block);
+		// 遍历需要
 		for (ETickingGroup Block = WaitForTickGroup; Block <= WorldTickGroup; 
 			Block = ETickingGroup(Block + 1))
 		{
@@ -174,7 +175,6 @@ void ReleaseTickGroup(
 					FTaskGraphInterface::Get().WaitUntilTasksComplete(
 						TickCompletionEvents[Block], ENamedThreads::GameThread);
 				}
-
 				if (bSingleThreadMode || Block == TG_NewlySpawned || CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 || TickCompletionEvents[Block].Num() < 50)
 				{
 					ResetTickGroup(Block);
