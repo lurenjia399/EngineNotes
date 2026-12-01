@@ -1139,8 +1139,8 @@ void FTickableGameObject::TickObjects(UWorld* World, const int32 InTickType, con
 	b.性能问题，本身tick没有时序，可以多线程加速并行，但是依赖的多了就变成同步的了
 
 ![image.png](https://gitee.com/lurenjia399/image/raw/master/image/20250505221418.png)
-1 应该是不会循环依赖的，我们是在QueueTickFunction方法中递归的执行Prerequisites依赖数组的，这里每个tickFunction会记录执行的帧号，如果帧号不同才会递归执行，所以应该是不会循环依赖的。但如果依赖的话就会导致一方的tick逻辑不会执行。
-2 依赖用多了就会有性能问题，本身tick是通过多线程这边创建task执行的，
+1 应该是不会循环依赖的，我们是在QueueTickFunction方法中递归的执行Prerequisites依赖数组的，这里每个tickFunction会记录执行的帧号，如果帧号不同才会递归执行，如果相同说明当前帧执行了tickFunction，不会重复处理
+2 
 
 
 # 额外
