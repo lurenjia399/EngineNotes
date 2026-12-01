@@ -232,21 +232,6 @@ int32 WINAPI WinMain(...)
 ![image.png](https://gitee.com/lurenjia399/image/raw/master/image/202403241539734.png)
 
 ```cpp
-class FTickTaskManager : public FTickTaskManagerInterface
-{
-	/** Global Sequencer														*/
-	FTickTaskSequencer&							TickTaskSequencer;
-	// 这一帧Tick，所有关卡中注册的TickFunction
-	TArray<FTickTaskLevel*>						LevelList;
-	/** tick context **/
-	FTickContext								Context;
-	/** true during the tick phase, when true, tick function adds also go to the newly spawned list. **/
-	bool										bTickNewlySpawned;
-
-	/** true during the tick phase, when true, tick function adds also go to the newly spawned list. **/
-	TArray<FTickFunction*> AllTickFunctions;
-}
-
 virtual void StartFrame(
 	UWorld* InWorld, 
 	float InDeltaSeconds, 
@@ -278,7 +263,7 @@ virtual void StartFrame(
 		}
 		for( int32 LevelIndex = 0; LevelIndex < LevelList.Num(); LevelIndex++ )
 		{
-			// 这里是执行保存的TickTaskLevel中的QueueAllTicks，下面介绍下
+			// 这里是执行保存的TickTaskLevel中的QueueAllTicks
 			LevelList[LevelIndex]->QueueAllTicks();
 		}
 	}
@@ -288,7 +273,7 @@ virtual void StartFrame(
 
 ![image.png](https://gitee.com/lurenjia399/image/raw/master/image/202403241755877.png)
 
-9 这个是 https://zhuanlan.zhihu.com/p/412418542 这个里面的图，也画出了我描述的StartFrame的过程借用一下
+4 这个是 https://zhuanlan.zhihu.com/p/412418542 这个里面的图，也画出了我描述的StartFrame的过程借用一下
 
 ## RunTickGroup
 
