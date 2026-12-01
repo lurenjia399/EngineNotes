@@ -66,9 +66,10 @@ FTickBatchInfo* QueueOrBatchTickTask(
 				TickBatches[TickBatchesNum].Key = Condition;
 				BatchInfo = TickBatches[TickBatchesNum].Value.Get();
 				TickBatchesNum++;
-
-				// 
-				FTickContext UseContext = SetupTickContext(TickFunction, TickContext);
+				
+				// 创建合批执行的FBatchTickFunctionTask。创建完成执行ConstructAndHold，等待手动执行这个Task
+				FTickContext UseContext = 
+					SetupTickContext(TickFunction, TickContext);
 				if (Prerequisites.Num() > 0)
 				{
 					BatchInfo->TickPrerequisites = Prerequisites;
@@ -77,11 +78,17 @@ FTickBatchInfo* QueueOrBatchTickTask(
 					{
 						PrerequisiteEvents.Add(Prereq->GetCompletionHandle());
 					}
-					BatchInfo->TickTask = TGraphTask<FBatchTickFunctionTask>::CreateTask(&PrerequisiteEvents, ENamedThreads::GameThread).ConstructAndHold(BatchInfo, &UseContext);
+					BatchInfo->TickTask = 
+					TGraphTask<FBatchTickFunctionTask>::CreateTask(
+					&PrerequisiteEvents, ENamedThreads::GameThread)
+					.ConstructAndHold(BatchInfo, &UseContext);
 				}
 				else
 				{
-					BatchInfo->TickTask = TGraphTask<FBatchTickFunctionTask>::CreateTask(nullptr, ENamedThreads::GameThread).ConstructAndHold(BatchInfo, &UseContext);
+					BatchInfo->TickTask = 
+					TGraphTask<FBatchTickFunctionTask>::CreateTask(
+					nullptr, ENamedThreads::GameThread)
+					.ConstructAndHold(BatchInfo, &UseContext);
 				}
 				
 
