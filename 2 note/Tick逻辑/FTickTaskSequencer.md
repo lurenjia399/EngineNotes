@@ -23,18 +23,26 @@ FTickBatchInfo* QueueOrBatchTickTask(
 		FTickGroupCondition Condition = FTickGroupCondition(TickFunction);
 		if (CanBatchCondition(Condition))
 		{
+			/*
+			1 走进来说明就是可以合批。
+			2 先遍历当前已经存在合批好的组。
+			3 如果能把要处理的TickFunctin放进组里，就返回组BatchInfo，否则是nullptr。
+			4 
+			*/
 			FTickBatchInfo* BatchInfo = nullptr;
 			for (int32 BatchIndex = 0; BatchIndex < TickBatchesNum; BatchIndex++)
 			{
 				if (Condition == TickBatches[BatchIndex].Key)
 				{
-					FTickBatchInfo* PossibleBatch = TickBatches[BatchIndex].Value.Get();
+					FTickBatchInfo* PossibleBatch = 
+						TickBatches[BatchIndex].Value.Get();
 					bool bPrerequisitesMatch = true;
-
 					for (FTickFunction* Prereq : Prerequisites)
 					{
-						// Ignore prerequisites that are already in this batch
-						if (Prereq->GetTaskPointer(FTickFunction::ETickTaskState::HasTask) != PossibleBatch->TickTask && !PossibleBatch->TickPrerequisites.Contains(Prereq))
+						if (Prereq
+						->GetTaskPointer(FTickFunction::ETickTaskState::HasTask) 
+						!= PossibleBatch->TickTask 
+						&& !PossibleBatch->TickPrerequisites.Contains(Prereq))
 						{
 							bPrerequisitesMatch = false;
 							break;
