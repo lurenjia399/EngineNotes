@@ -89,7 +89,7 @@ void QueueAllTicks()
 			/*
 			1 每个前置TickFunction都递归执行QueueTickFunction。如果遇到了已经处理的TickFunction就返回，退出循环依赖。
 			2 根据前置的TickGroup确定自己的TickGroup,要保证自己的TickGroup区间>=前置TickGroup的区间。
-			3 
+			3 给每个TickFunction创建Task，如果能合批就创建FBatchTickFunctionTask，如果不能合批就创建FTickFunctionTask。
 			*/
 			TickFunction->QueueTickFunction(TTS, Context);
 		}

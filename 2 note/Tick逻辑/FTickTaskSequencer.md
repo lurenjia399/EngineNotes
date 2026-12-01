@@ -90,20 +90,20 @@ FTickBatchInfo* QueueOrBatchTickTask(
 					nullptr, ENamedThreads::GameThread)
 					.ConstructAndHold(BatchInfo, &UseContext);
 				}
-				
-
 				AddTickTaskCompletion(Condition.StartGroup, Condition.EndGroup, BatchInfo->TickTask, Condition.bHighPriority);
 			}
-
-			// Add this tick function to batch, which could be the first one
+			// 把新建的FBatchTickFunctionTask，设置到TickFunction里面
 			BatchInfo->TickFunctions.Add(TickFunction);
-			TickFunction->SetTaskPointer(FTickFunction::ETickTaskState::HasTask, BatchInfo->TickTask);
+			TickFunction->SetTaskPointer(
+				FTickFunction::ETickTaskState::HasTask, BatchInfo->TickTask);
 
 			return BatchInfo;
 		}
 	}
-
-	// No batching, create a single task
+	/*
+	1 走到这里说明不允许合批。
+	2 创建给每个TickFunction创建FTickFunctionTask
+	*/
 	if (Prerequisites.Num() > 0)
 	{
 		FGraphEventArray PrerequisiteEvents;
@@ -122,3 +122,11 @@ FTickBatchInfo* QueueOrBatchTickTask(
 	return nullptr;
 }
 ```
+
+1 给每个TickFunction创建Task的方法，如果能合批就创建FBatchTickFunctionTask，如果不能合批就创建FTickFunctionTask。
+2 可以合批的条件很多。
+	bAllowBatchedTicksForFrame默认是关的，项目开启了，true可以合批。
+	bAllowTickBatching这个是TickFunction中的成员变量，true可以合批。
+	bRunOnAnyThread这个是TickFunction中的成员变量，false可以合批。
+	bHighPriority这个是TickFunction中的成员变量，false可以合批。
+	StartGroup==EndGroup，开始组和结束组必须相等，才可以合批。
