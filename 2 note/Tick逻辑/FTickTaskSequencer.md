@@ -27,7 +27,6 @@ FTickBatchInfo* QueueOrBatchTickTask(
 			1 走进来说明就是可以合批。
 			2 先遍历当前已经存在合批好的组。
 			3 如果能把要处理的TickFunctin放进组里，就返回组BatchInfo，否则是nullptr。
-			4 
 			*/
 			FTickBatchInfo* BatchInfo = nullptr;
 			for (int32 BatchIndex = 0; BatchIndex < TickBatchesNum; BatchIndex++)
@@ -55,23 +54,20 @@ FTickBatchInfo* QueueOrBatchTickTask(
 					}
 				}
 			}
-
+			// 如果没有合适的合批组。
 			if (!BatchInfo)
 			{
-				// Create a new batch, resizing array if needed
-				check(TickBatchesNum <= TickBatches.Num());
+				// 在TickBatches中添加一个新的合批组，并增加TickBatchesNum计数。
 				if (TickBatchesNum == TickBatches.Num())
 				{
-					TickBatches.Emplace(FTickGroupCondition(), MakeUnique<FTickBatchInfo>());
-					check(TickBatches.IsValidIndex(TickBatchesNum));
+					TickBatches.Emplace(FTickGroupCondition(), 
+						MakeUnique<FTickBatchInfo>());
 				}
-			
 				TickBatches[TickBatchesNum].Key = Condition;
 				BatchInfo = TickBatches[TickBatchesNum].Value.Get();
 				TickBatchesNum++;
 
-				check(BatchInfo->TickTask == nullptr);
-				
+				// 
 				FTickContext UseContext = SetupTickContext(TickFunction, TickContext);
 				if (Prerequisites.Num() > 0)
 				{
