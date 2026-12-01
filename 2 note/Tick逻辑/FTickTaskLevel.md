@@ -100,7 +100,11 @@ void QueueAllTicks()
 			RescheduleForInterval(TickFunction, TickFunction->TickInterval);
 		}
 	}
-	// 遍历冷却队列，操作和上边一样。给每个
+	// 
+	/*
+	1 遍历冷却队列，操作和上边一样。
+	2 如果是FTickFunction::ETickState::Enabled状态说明冷却结束了，就创建Task。然后放回到调度队列中。直到遇到还在冷却中的TickFunction，退出遍历
+	*/
 	int32 EnabledCooldownTicks = 0;
 	float CumulativeCooldown = 0.f;
 	while (FTickFunction* TickFunction = AllCoolingDownTickFunctions.Head)
@@ -112,7 +116,8 @@ void QueueAllTicks()
 			{
 				TickFunction->QueueTickFunction(TTS, Context);
 			}
-			RescheduleForInterval(TickFunction, TickFunction->TickInterval - (Context.DeltaSeconds - CumulativeCooldown)); // Give credit for any overrun
+			RescheduleForInterval(TickFunction, TickFunction->TickInterval 
+			- (Context.DeltaSeconds - CumulativeCooldown));
 			AllCoolingDownTickFunctions.Head = TickFunction->InternalData->Next;
 		}
 		else
@@ -122,3 +127,6 @@ void QueueAllTicks()
 	}
 }
 ```
+1 遍历AllEnabledTickFunctions和冷却队列，找到这一帧可以执行的TickFunction，通过QueueTickFunction方法来递归执行创建每个TickFunction和前置TickFunction对应的Task。
+2 创建完Task之后，如果TickFunction是有Tick间隔的，就放入到调度队列中。
+3 防止循环依赖的操作就是，通过TickVisitedGFrameCounter原子变量，如果当前帧访问过了，就不再继续访问。
