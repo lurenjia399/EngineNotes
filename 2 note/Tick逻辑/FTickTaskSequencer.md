@@ -196,13 +196,18 @@ void ReleaseTickGroup(
 				}
 			}
 		}
-		WaitForTickGroup = ETickingGroup(WorldTickGroup + (WorldTickGroup == TG_NewlySpawned ? 0 : 1)); // don't advance for newly spawned
+		// 当前的TickGroup全部执行完了，推进到下一个TickGroup
+		WaitForTickGroup = ETickingGroup(WorldTickGroup + 
+			(WorldTickGroup == TG_NewlySpawned ? 0 : 1));
 	}
+	/*
+	1 如果是不需要阻塞等待的
+	2 调用ProcessThreadUntilIdle方法，游戏线程从gong'zuo
+	*/
 	else
 	{
-		// since this is used to soak up some async time for another task (physics), we should process whatever we have now
-		FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
-		check(WorldTickGroup + 1 < TG_MAX && WorldTickGroup != TG_NewlySpawned); // you must block on the last tick group! And we must block on newly spawned
+		FTaskGraphInterface::Get()
+			.ProcessThreadUntilIdle(ENamedThreads::GameThread);
 	}
 }
 ```
