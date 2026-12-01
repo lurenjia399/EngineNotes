@@ -1134,19 +1134,9 @@ void FTickableGameObject::TickObjects(UWorld* World, const int32 InTickType, con
 6 总的来说就是，我们会把技能cd数据和技能cd图标分开表示，数据的更新再Worl::Tick的开始的时候，图标的更新再数据更新之后的FTickableGameObject::Tick中。
 
 # 问题
-- tick依赖用多了会怎么样？会出现循环依赖的问题么？
-	a.循环依赖的这样，a依赖b，b又依赖a
-	b.性能问题，本身tick没有时序，可以多线程加速并行，但是依赖的多了就变成同步的了
+- tickFunction会出现循环依赖的问题么？
 
 ![image.png](https://gitee.com/lurenjia399/image/raw/master/image/20250505221418.png)
 1 应该是不会循环依赖的，我们是在QueueTickFunction方法中递归的执行Prerequisites依赖数组的，这里每个tickFunction会记录执行的帧号，如果帧号不同才会递归执行，如果相同说明当前帧执行了tickFunction，不会重复处理
-2 
-
-
-# 额外
-```cpp
-// 还有这种添加tick的方式
-TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UHTCityEventSubsystem::Tick), 0.0f);
-
-FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
-```
+- tickFunction添加了很多的依赖，变成类似串行的，有什么影响？
+1 
