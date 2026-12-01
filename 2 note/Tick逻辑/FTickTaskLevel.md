@@ -78,11 +78,7 @@ int32 StartFrame(const FTickContext& InContext)
 ```cpp
 void QueueAllTicks()
 {
-	/*
-	1 遍历AllEnabledTickFunctions数组
-	2 
-	3 
-	*/
+	// 遍历AllEnabledTickFunctions数组
 	for (TSet<FTickFunction*>::TIterator It(AllEnabledTickFunctions); It; ++It)
 	{
 		FTickFunction* TickFunction = *It;
