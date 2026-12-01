@@ -202,7 +202,7 @@ void ReleaseTickGroup(
 	}
 	/*
 	1 如果是不需要阻塞等待的
-	2 调用ProcessThreadUntilIdle方法，游戏线程从gong'zuo
+	2 调用ProcessThreadUntilIdle方法，游戏线程从工作队列中取任务执行，取到了就执行，取不到就返回不取了
 	*/
 	else
 	{

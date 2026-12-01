@@ -323,47 +323,47 @@ virtual void RunTickGroup(ETickingGroup Group, bool bBlockTillComplete ) overrid
 
 ```cpp
 void ReleaseTickGroup(ETickingGroup WorldTickGroup, bool bBlockTillComplete)
+{
 	{
+		// 判断条件是否是单线程的
+		if (SingleThreadedMode()|| CVarAllowAsyncTickDispatch.GetValueOnGameThread() == 0)
 		{
-			// 判断条件是否是单线程的
-			if (SingleThreadedMode()|| CVarAllowAsyncTickDispatch.GetValueOnGameThread() == 0)
-			{
-				DispatchTickGroup(ENamedThreads::GameThread, WorldTickGroup);
-			}
-			else
-			{
-				FTaskGraphInterface::Get().WaitUntilTaskCompletes(
-					TGraphTask<FDipatchTickGroupTask>::CreateTask(nullptr, ENamedThreads::GameThread).ConstructAndDispatchWhenReady(*this, WorldTickGroup));
-			}
-		}
-
-		if (bBlockTillComplete || SingleThreadedMode())
-		{
-			for (ETickingGroup Block = WaitForTickGroup; Block <= WorldTickGroup; Block = ETickingGroup(Block + 1))
-			{
-				CA_SUPPRESS(6385);
-				if (TickCompletionEvents[Block].Num())
-				{
-					TRACE_CPUPROFILER_EVENT_SCOPE(TickCompletionEvents);
-					FTaskGraphInterface::Get().WaitUntilTasksComplete(TickCompletionEvents[Block], ENamedThreads::GameThread);
-					if (SingleThreadedMode() || Block == TG_NewlySpawned || CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 || TickCompletionEvents[Block].Num() < 50)
-					{
-						ResetTickGroup(Block);
-					}
-					else
-					{
-CleanupTasks.Add(TGraphTask<FResetTickGroupTask>::CreateTask(nullptr, ENamedThreads::GameThread).ConstructAndDispatchWhenReady(*this, Block));
-					}
-				}
-			}
-			WaitForTickGroup = ETickingGroup(WorldTickGroup + (WorldTickGroup == TG_NewlySpawned ? 0 : 1)); // don't advance for newly spawned
+			DispatchTickGroup(ENamedThreads::GameThread, WorldTickGroup);
 		}
 		else
 		{
-FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
-			check(WorldTickGroup + 1 < TG_MAX && WorldTickGroup != TG_NewlySpawned);
+			FTaskGraphInterface::Get().WaitUntilTaskCompletes(
+				TGraphTask<FDipatchTickGroupTask>::CreateTask(nullptr, ENamedThreads::GameThread).ConstructAndDispatchWhenReady(*this, WorldTickGroup));
 		}
 	}
+
+	if (bBlockTillComplete || SingleThreadedMode())
+	{
+		for (ETickingGroup Block = WaitForTickGroup; Block <= WorldTickGroup; Block = ETickingGroup(Block + 1))
+		{
+			CA_SUPPRESS(6385);
+			if (TickCompletionEvents[Block].Num())
+			{
+				TRACE_CPUPROFILER_EVENT_SCOPE(TickCompletionEvents);
+				FTaskGraphInterface::Get().WaitUntilTasksComplete(TickCompletionEvents[Block], ENamedThreads::GameThread);
+				if (SingleThreadedMode() || Block == TG_NewlySpawned || CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 || TickCompletionEvents[Block].Num() < 50)
+				{
+					ResetTickGroup(Block);
+				}
+				else
+				{
+CleanupTasks.Add(TGraphTask<FResetTickGroupTask>::CreateTask(nullptr, ENamedThreads::GameThread).ConstructAndDispatchWhenReady(*this, Block));
+				}
+			}
+		}
+		WaitForTickGroup = ETickingGroup(WorldTickGroup + (WorldTickGroup == TG_NewlySpawned ? 0 : 1)); // don't advance for newly spawned
+	}
+	else
+	{
+FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+		check(WorldTickGroup + 1 < TG_MAX && WorldTickGroup != TG_NewlySpawned);
+	}
+}
 ```
 1 ReleaseTickGroup这个方法分为两部分，第一部分是DispatchTickGroup，如果是单线程的话就直接调用DispatchTickGroup这个方法，如果是多线程就创建Task，现在还不太了解这个。第二部分是判断是否需要等待前面的TickGroup执行完（也就是bBlockTillComplete这个标志位），如果需要等待，就调用WaitUntilTasksComplete方法，等待执行完。
 ### DispatchTickGroup
