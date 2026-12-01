@@ -132,5 +132,24 @@ FTickBatchInfo* QueueOrBatchTickTask(
 	StartGroupEndGroup，开始组和结束组必须相等，才可以合批。
 # ReleaseTickGroup
 ```cpp
-
+void ReleaseTickGroup(
+	ETickingGroup WorldTickGroup, //当前要执行的TickGroup
+	bool bBlockTillComplete, // 是否阻塞等待，直到完成
+	TArray<FTickFunction*>& TicksToManualDispatch)
+{
+	/*
+	1 
+	*/
+	if (bSingleThreadMode || CVarAllowAsyncTickDispatch.GetValueOnGameThread()==0)
+	{
+		DispatchTickGroup(ENamedThreads::GameThread, WorldTickGroup);
+	}
+	else
+	{
+		FTaskGraphInterface::Get().WaitUntilTaskCompletes(
+			TGraphTask<FDipatchTickGroupTask>::CreateTask(nullptr, 
+				ENamedThreads::GameThread).ConstructAndDispatchWhenReady(
+					*this, WorldTickGroup));
+	}
+}
 ```
