@@ -171,13 +171,15 @@ void ReleaseTickGroup(
 		{
 			if (TickCompletionEvents[Block].Num())
 			{
-				// 等待Task执行完。游戏线程会一直取任务，取不到就阻塞等待TickCompletionEvents[Block]执行完，TickCompletionEvents[Block]这个里存放的就是以Block这个TickGroup作为EndTickGroup的TickFunction对应的Task
+				// 等待Task执行完。游戏线程会一直取任务，取不到就阻塞等待TickCompletionEvents[Block]执行完，TickCompletionEvents[Block]这个里存放的就是以Block作为EndTickGroup的Task
 				{
 					FTaskGraphInterface::Get().WaitUntilTasksComplete(
 						TickCompletionEvents[Block], ENamedThreads::GameThread);
 				}
 				/*
-				1 
+				0 走到这里说明以Block作为EndTickGroup的Task已经执行完了
+				1 判断是在游戏线程立刻执行ResetTickGroup还是创建FResetTickGroupTask在工作线程执行ResetTickGroup。
+				2 ResetTickGroup的作用就是清掉TickCompletionEvents[Block]
 				*/
 				if (bSingleThreadMode || Block == TG_NewlySpawned 
 					|| CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 
