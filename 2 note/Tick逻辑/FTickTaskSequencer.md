@@ -176,16 +176,21 @@ void ReleaseTickGroup(
 					FTaskGraphInterface::Get().WaitUntilTasksComplete(
 						TickCompletionEvents[Block], ENamedThreads::GameThread);
 				}
-				
+				/*
+				1 
+				*/
 				if (bSingleThreadMode || Block == TG_NewlySpawned 
-					|| CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 || TickCompletionEvents[Block].Num() < 50)
+					|| CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 
+					|| TickCompletionEvents[Block].Num() < 50)
 				{
 					ResetTickGroup(Block);
 				}
 				else
 				{
-					DECLARE_CYCLE_STAT(TEXT("FDelegateGraphTask.ResetTickGroup"), STAT_FDelegateGraphTask_ResetTickGroup, STATGROUP_TaskGraphTasks);
-					CleanupTasks.Add(TGraphTask<FResetTickGroupTask>::CreateTask(nullptr, ENamedThreads::GameThread).ConstructAndDispatchWhenReady(*this, Block));
+					CleanupTasks.Add(
+						TGraphTask<FResetTickGroupTask>::CreateTask(
+							nullptr, ENamedThreads::GameThread)
+								.ConstructAndDispatchWhenReady(*this, Block));
 				}
 			}
 		}
