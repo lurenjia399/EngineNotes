@@ -165,82 +165,14 @@ void ReleaseTickGroup(
 	if (bBlockTillComplete || bSingleThreadMode)
 	{
 		SCOPE_CYCLE_COUNTER(STAT_ReleaseTickGroup_Block);
-		for (ETickingGroup Block = WaitForTickGroup; Block <= WorldTickGroup; Block = ETickingGroup(Block + 1))
+		for (ETickingGroup Block = WaitForTickGroup; Block <= WorldTickGroup; 
+			Block = ETickingGroup(Block + 1))
 		{
-			CA_SUPPRESS(6385);
 			if (TickCompletionEvents[Block].Num())
 			{
-				TRACE_CPUPROFILER_EVENT_SCOPE(TickCompletionEvents);
-
-				if (GIdleTaskWorkMS >= 0.0)
 				{
-					bool bDoIdleWork = (GIdleTaskWorkMS > 0.0);
-					bool bDoDeadlockCheck = ManualDispatchTicks[WorldTickGroup].Num() > 0;
-					uint64 EndIdleWork = 0;
-					int32 PreviousTasksRemaining = TickCompletionEvents[Block].Num();
-					int32 IdleCount = 0;
-
-					auto IdleWorkUpdate = [this, &bDoIdleWork, &bDoDeadlockCheck, &EndIdleWork, &PreviousTasksRemaining, &IdleCount, WorldTickGroup]
-						(int32 TasksRemaining) -> FTaskGraphInterface::EProcessTasksOperation
-					{
-						if (bDoIdleWork)
-						{
-							// Compute cycles for ending idle work if necessary, this is called after the first pass of processing
-							if (EndIdleWork == 0)
-							{
-								const double TaskWorkSeconds = (GIdleTaskWorkMS / 1000.0);
-								EndIdleWork = FPlatformTime::Cycles64() + FMath::TruncToInt64(TaskWorkSeconds / FPlatformTime::GetSecondsPerCycle64());
-							}
-							else if (FPlatformTime::Cycles64() > EndIdleWork)
-							{
-								bDoIdleWork = false;
-							}
-						}
-
-						if (bDoDeadlockCheck)
-						{
-							if (TasksRemaining == PreviousTasksRemaining)
-							{
-								// No tasks were completed during last attempt
-								constexpr int32 IdleCountToBeDeadlocked = 10;
-								if (++IdleCount > IdleCountToBeDeadlocked)
-								{
-									// Nothing is changing so this could be deadlocked, make sure our manual dispatches have happened
-									this->VerifyManualDispatch(WorldTickGroup);
-
-									bDoDeadlockCheck = false;
-								}
-							}
-							else
-							{
-								PreviousTasksRemaining = TasksRemaining;
-								IdleCount = 0;
-							}
-						}
-						
-						if (bDoIdleWork)
-						{
-							// Run a worker thread task, this could also run other game thread tasks if we add support for that
-							return FTaskGraphInterface::EProcessTasksOperation::ProcessOneOtherTask;
-						}
-						else if (bDoDeadlockCheck)
-						{
-							// Still need to check for deadlock so process named thread tasks if there are any
-							return FTaskGraphInterface::EProcessTasksOperation::ProcessNamedThreadTasks;
-						}
-						else
-						{
-							// We don't need to do the idle or deadlock checks so wait forever
-							return FTaskGraphInterface::EProcessTasksOperation::WaitUntilComplete;
-						}
-					};
-
-					FTaskGraphInterface::Get().ProcessUntilTasksComplete(TickCompletionEvents[Block], ENamedThreads::GameThread, IdleWorkUpdate);
-				}
-				else
-				{
-					// Old behavior of waiting for all of them
-					FTaskGraphInterface::Get().WaitUntilTasksComplete(TickCompletionEvents[Block], ENamedThreads::GameThread);
+					FTaskGraphInterface::Get().WaitUntilTasksComplete(
+						TickCompletionEvents[Block], ENamedThreads::GameThread);
 				}
 
 				if (bSingleThreadMode || Block == TG_NewlySpawned || CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 || TickCompletionEvents[Block].Num() < 50)
