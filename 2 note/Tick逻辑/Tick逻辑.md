@@ -1140,4 +1140,5 @@ void FTickableGameObject::TickObjects(UWorld* World, const int32 InTickType, con
 1 应该是不会循环依赖的，我们是在QueueTickFunction方法中递归的执行Prerequisites依赖数组的，这里每个tickFunction会记录执行的帧号，如果帧号不同才会递归执行，如果相同说明当前帧执行了tickFunction，不会重复处理
 - tickFunction添加了很多的依赖，变成类似串行的，有什么影响？
 1 如果TickFunction支持工作线程执行，那并发执行的Tick变成串行的，性能有影响
-2 
+2 改变TickGroup，TickFunction实际执行的TickGroup会受到前置TickFunction的影响。比如A 配在 PrePhysics，但它依赖的 B 在 PostPhysics 开始，A 的实际开始组会被推到 PostPhysics。
+3 依赖变多了，合成的批次也有可能变多，Task也会创建的变多，进而导致Task相互之间都在等待，也会影响性能
