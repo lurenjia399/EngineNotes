@@ -137,9 +137,7 @@ void ReleaseTickGroup(
 	bool bBlockTillComplete, // 是否阻塞等待，直到完成
 	TArray<FTickFunction*>& TicksToManualDispatch)
 {
-	/*
-	1 
-	*/
+	// 判断是要在游戏线程立刻执行DispatchTickGroup还是创建FDipatchTickGroupTask，由工作线程执行DispatchTickGroup方法
 	if (bSingleThreadMode || CVarAllowAsyncTickDispatch.GetValueOnGameThread()==0)
 	{
 		DispatchTickGroup(ENamedThreads::GameThread, WorldTickGroup);
