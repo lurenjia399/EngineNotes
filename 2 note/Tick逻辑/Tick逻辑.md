@@ -274,6 +274,7 @@ virtual void StartFrame(
 ![image.png](https://gitee.com/lurenjia399/image/raw/master/image/202403241755877.png)
 
 4 这个是 https://zhuanlan.zhihu.com/p/412418542 这个里面的图，也画出了我描述的StartFrame的过程借用一下
+5 总的来说，StartFrame会首先
 
 ## RunTickGroup
 
