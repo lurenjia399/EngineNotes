@@ -144,10 +144,36 @@ void ReleaseTickGroup(
 	}
 	else
 	{
+		// WaitUntilTaskCompletes这个方法就会让游戏线程一直取任务，取不到任务就阻塞等待FDipatchTickGroupTask完成
 		FTaskGraphInterface::Get().WaitUntilTaskCompletes(
 			TGraphTask<FDipatchTickGroupTask>::CreateTask(nullptr, 
 				ENamedThreads::GameThread).ConstructAndDispatchWhenReady(
 					*this, WorldTickGroup));
+	}
+}
+```
+
+# DispatchTickGroup
+```cpp
+void DispatchTickGroup(
+	ENamedThreads::Type CurrentThread, // 执行DispatchTickGroup方法的线程
+	ETickingGroup WorldTickGroup)// 当前派发的TickGroup
+{
+	for (int32 IndexInner = 0; IndexInner < TG_MAX; IndexInner++)
+	{
+		TArray<FTickGraphTask*>& TickArray =
+			 HiPriTickTasks[WorldTickGroup][IndexInner];
+		if (IndexInner < WorldTickGroup)
+		{
+		}
+		else
+		{
+			for (int32 Index = 0; Index < TickArray.Num(); Index++)
+			{
+				TickArray[Index]->Unlock(CurrentThread);
+			}
+		}
+		TickArray.Reset();
 	}
 }
 ```
