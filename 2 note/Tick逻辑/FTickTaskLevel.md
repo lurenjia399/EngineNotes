@@ -81,7 +81,7 @@ void QueueAllTicks()
 	/*
 	1 遍历AllEnabledTickFunctions数组
 	2 
-	3 如果TickFunction有Tick间隔，就把TickFunction放到调度队列中，等下一次Tick执行StartFrame的时候处理调度队列
+	3 
 	*/
 	for (TSet<FTickFunction*>::TIterator It(AllEnabledTickFunctions); It; ++It)
 	{
@@ -90,9 +90,14 @@ void QueueAllTicks()
 		// 通过原子变量TickVisitedGFrameCounter来记录当前帧是否处理过TickFunction
 		if (!TTS.HasBeenVisited(TickFunction, CurrentFrameCounter))
 		{
+			/*
+			1 每个前置TickFunction都递归执行QueueTickFunction。如果遇到了已经处理的TickFunction就返回，退出循环依赖。
+			2 根据前置的TickGroup确定自己的TickGroup,要保证自己的TickGroup区间>=前置TickGroup的区间。
+			3 
+			*/
 			TickFunction->QueueTickFunction(TTS, Context);
 		}
-
+		// 如果TickFunction有Tick间隔，就把TickFunction放到调度队列中，等下一次Tick执行StartFrame的时候处理调度队列
 		if (TickFunction->TickInterval > 0.f)
 		{
 			It.RemoveCurrent();
