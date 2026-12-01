@@ -137,18 +137,130 @@ void ReleaseTickGroup(
 	bool bBlockTillComplete, // 是否阻塞等待，直到完成
 	TArray<FTickFunction*>& TicksToManualDispatch)
 {
-	// 判断是要在游戏线程立刻执行DispatchTickGroup还是创建FDipatchTickGroupTask，由工作线程执行DispatchTickGroup方法
+	// 
+	/*
+	1 判断是要在游戏线程立刻执行DispatchTickGroup还是创建FDipatchTickGroupTask，由工作线程执行DispatchTickGroup方法。
+	2 DispatchTickGroup方法就是找到对应TickGroup的Task，然后TryLaunch
+	3 WaitUntilTaskCompletes这个方法就会让游戏线程一直取任务，取不到任务就阻塞等待FDipatchTickGroupTask完成
+	*/
 	if (bSingleThreadMode || CVarAllowAsyncTickDispatch.GetValueOnGameThread()==0)
 	{
 		DispatchTickGroup(ENamedThreads::GameThread, WorldTickGroup);
 	}
 	else
 	{
-		// WaitUntilTaskCompletes这个方法就会让游戏线程一直取任务，取不到任务就阻塞等待FDipatchTickGroupTask完成
 		FTaskGraphInterface::Get().WaitUntilTaskCompletes(
 			TGraphTask<FDipatchTickGroupTask>::CreateTask(nullptr, 
 				ENamedThreads::GameThread).ConstructAndDispatchWhenReady(
 					*this, WorldTickGroup));
+	}
+	
+	// 手动派发，就是在游戏线程执行Trylaunch方法
+	for (FTickFunction* TickToManualDispatch : TicksToManualDispatch)
+	{
+		ensure(TickToManualDispatch->DispatchManually());
+	}
+	TicksToManualDispatch.Reset();
+	
+	if (bBlockTillComplete || bSingleThreadMode)
+	{
+		SCOPE_CYCLE_COUNTER(STAT_ReleaseTickGroup_Block);
+		for (ETickingGroup Block = WaitForTickGroup; Block <= WorldTickGroup; Block = ETickingGroup(Block + 1))
+		{
+			CA_SUPPRESS(6385);
+			if (TickCompletionEvents[Block].Num())
+			{
+				TRACE_CPUPROFILER_EVENT_SCOPE(TickCompletionEvents);
+
+				if (GIdleTaskWorkMS >= 0.0)
+				{
+					bool bDoIdleWork = (GIdleTaskWorkMS > 0.0);
+					bool bDoDeadlockCheck = ManualDispatchTicks[WorldTickGroup].Num() > 0;
+					uint64 EndIdleWork = 0;
+					int32 PreviousTasksRemaining = TickCompletionEvents[Block].Num();
+					int32 IdleCount = 0;
+
+					auto IdleWorkUpdate = [this, &bDoIdleWork, &bDoDeadlockCheck, &EndIdleWork, &PreviousTasksRemaining, &IdleCount, WorldTickGroup]
+						(int32 TasksRemaining) -> FTaskGraphInterface::EProcessTasksOperation
+					{
+						if (bDoIdleWork)
+						{
+							// Compute cycles for ending idle work if necessary, this is called after the first pass of processing
+							if (EndIdleWork == 0)
+							{
+								const double TaskWorkSeconds = (GIdleTaskWorkMS / 1000.0);
+								EndIdleWork = FPlatformTime::Cycles64() + FMath::TruncToInt64(TaskWorkSeconds / FPlatformTime::GetSecondsPerCycle64());
+							}
+							else if (FPlatformTime::Cycles64() > EndIdleWork)
+							{
+								bDoIdleWork = false;
+							}
+						}
+
+						if (bDoDeadlockCheck)
+						{
+							if (TasksRemaining == PreviousTasksRemaining)
+							{
+								// No tasks were completed during last attempt
+								constexpr int32 IdleCountToBeDeadlocked = 10;
+								if (++IdleCount > IdleCountToBeDeadlocked)
+								{
+									// Nothing is changing so this could be deadlocked, make sure our manual dispatches have happened
+									this->VerifyManualDispatch(WorldTickGroup);
+
+									bDoDeadlockCheck = false;
+								}
+							}
+							else
+							{
+								PreviousTasksRemaining = TasksRemaining;
+								IdleCount = 0;
+							}
+						}
+						
+						if (bDoIdleWork)
+						{
+							// Run a worker thread task, this could also run other game thread tasks if we add support for that
+							return FTaskGraphInterface::EProcessTasksOperation::ProcessOneOtherTask;
+						}
+						else if (bDoDeadlockCheck)
+						{
+							// Still need to check for deadlock so process named thread tasks if there are any
+							return FTaskGraphInterface::EProcessTasksOperation::ProcessNamedThreadTasks;
+						}
+						else
+						{
+							// We don't need to do the idle or deadlock checks so wait forever
+							return FTaskGraphInterface::EProcessTasksOperation::WaitUntilComplete;
+						}
+					};
+
+					FTaskGraphInterface::Get().ProcessUntilTasksComplete(TickCompletionEvents[Block], ENamedThreads::GameThread, IdleWorkUpdate);
+				}
+				else
+				{
+					// Old behavior of waiting for all of them
+					FTaskGraphInterface::Get().WaitUntilTasksComplete(TickCompletionEvents[Block], ENamedThreads::GameThread);
+				}
+
+				if (bSingleThreadMode || Block == TG_NewlySpawned || CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 || TickCompletionEvents[Block].Num() < 50)
+				{
+					ResetTickGroup(Block);
+				}
+				else
+				{
+					DECLARE_CYCLE_STAT(TEXT("FDelegateGraphTask.ResetTickGroup"), STAT_FDelegateGraphTask_ResetTickGroup, STATGROUP_TaskGraphTasks);
+					CleanupTasks.Add(TGraphTask<FResetTickGroupTask>::CreateTask(nullptr, ENamedThreads::GameThread).ConstructAndDispatchWhenReady(*this, Block));
+				}
+			}
+		}
+		WaitForTickGroup = ETickingGroup(WorldTickGroup + (WorldTickGroup == TG_NewlySpawned ? 0 : 1)); // don't advance for newly spawned
+	}
+	else
+	{
+		// since this is used to soak up some async time for another task (physics), we should process whatever we have now
+		FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+		check(WorldTickGroup + 1 < TG_MAX && WorldTickGroup != TG_NewlySpawned); // you must block on the last tick group! And we must block on newly spawned
 	}
 }
 ```
@@ -159,7 +271,6 @@ void DispatchTickGroup(
 	ENamedThreads::Type CurrentThread, // 执行DispatchTickGroup方法的线程
 	ETickingGroup WorldTickGroup)// 当前派发的TickGroup
 {
-	// 
 	/*
 	1 遍历以WorldTickGroup为StartTickGroup的Task数组，对每个数组中的Task都执行Unlock方法，然后清空数组。比如某一个TickFunction的StartTickGroup是TG_PrePhysics，EndGroup是TG_DuringPhysics。
 	2 Unlock方法就是Trylaunch，会把Task塞进游戏线程的工作队列中，等游戏线程取任务执行
@@ -180,5 +291,24 @@ void DispatchTickGroup(
 		}
 		TickArray.Reset();
 	}
+	
+	// 相同的步骤，这只是低优先级的Task队列
+	for (int32 IndexInner = 0; IndexInner < TG_MAX; IndexInner++)
+	{
+		TArray<FTickGraphTask*>& TickArray = TickTasks[WorldTickGroup][IndexInner]; //-V781
+		if (IndexInner < WorldTickGroup)
+		{
+			check(TickArray.Num() == 0); // makes no sense to have and end TG before the start TG
+		}
+		else
+		{
+			for (int32 Index = 0; Index < TickArray.Num(); Index++)
+			{
+				TickArray[Index]->Unlock(CurrentThread);
+			}
+		}
+		TickArray.Reset();
+	}
 }
 ```
+1 找到StartTickGroup为WorldTickGroup参数的Task数组，然后执行TryLaunch，根据Task类型的不同，会派发到游戏线程的工作队列或者是工作线程的工作队列中。
