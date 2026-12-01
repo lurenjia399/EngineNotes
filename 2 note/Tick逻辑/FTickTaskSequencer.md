@@ -159,6 +159,11 @@ void DispatchTickGroup(
 	ENamedThreads::Type CurrentThread, // 执行DispatchTickGroup方法的线程
 	ETickingGroup WorldTickGroup)// 当前派发的TickGroup
 {
+	// 
+	/*
+	1 遍历以WorldTickGroup为StartTickGroup的Task数组，对每个数组中的Task都执行Unlock方法，然后清空数组。比如某一个TickFunction的StartTickGroup是TG_PrePhysics，EndGroup是TG_DuringPhysics。
+	2 Unlock方法就是Trylaunch，会把Task塞进游戏线程的工作队列中，等游戏线程取任务执行
+	*/
 	for (int32 IndexInner = 0; IndexInner < TG_MAX; IndexInner++)
 	{
 		TArray<FTickGraphTask*>& TickArray =
