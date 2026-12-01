@@ -162,20 +162,23 @@ void ReleaseTickGroup(
 	}
 	TicksToManualDispatch.Reset();
 
-	
+	// 如果是阻塞等待完成或者是单线程
 	if (bBlockTillComplete || bSingleThreadMode)
 	{
-		// 遍历需要
+		// 遍历TickGroup
 		for (ETickingGroup Block = WaitForTickGroup; Block <= WorldTickGroup; 
 			Block = ETickingGroup(Block + 1))
 		{
 			if (TickCompletionEvents[Block].Num())
 			{
+				// 等待Task执行完。游戏线程会一直取任务，取不到就阻塞等待TickCompletionEvents[Block]执行完，TickCompletionEvents[Block]这个里存放的就是以Block这个TickGroup作为EndTickGroup的TickFunction对应的Task
 				{
 					FTaskGraphInterface::Get().WaitUntilTasksComplete(
 						TickCompletionEvents[Block], ENamedThreads::GameThread);
 				}
-				if (bSingleThreadMode || Block == TG_NewlySpawned || CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 || TickCompletionEvents[Block].Num() < 50)
+				
+				if (bSingleThreadMode || Block == TG_NewlySpawned 
+					|| CVarAllowAsyncTickCleanup.GetValueOnGameThread() == 0 || TickCompletionEvents[Block].Num() < 50)
 				{
 					ResetTickGroup(Block);
 				}
