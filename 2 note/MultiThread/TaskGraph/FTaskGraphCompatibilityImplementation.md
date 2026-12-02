@@ -252,7 +252,7 @@ bool ProcessUntilTasksComplete(
 				}
 			}
 		}
-		// 如果是WaitUntilComplete类型，说明需要等待完成的任务是NamedTask，这里
+		// 如果是WaitUntilComplete类型，说明需要等待完成的任务是NamedTask，这里阻塞等待
 		else if (CurrentOperation == EProcessTasksOperation::WaitUntilComplete)
 		{
 			FGraphEventArray TasksToWaitOn;
@@ -300,7 +300,6 @@ bool ProcessUntilTasksComplete(
 	return false;
 }
 ```
-1 此方法必须在NamedThread上执行，因为状态的初始值是ProcessNamedThreadTasks。用死循环来阻塞等待需要等待的任务执行完
-2 直接执行NamedThread上的任务，把NamedThread上的任务执行完
-3 如果需要等待的任务是NamedTask，就采取WaitOnNamedThreadForTasks的操作。创建一个FReturnGraphTask，把需要等待Task作为前置。然后NamedThread死循环执行任务，取不到任务就阻塞等待，直到FReturnGraphTask执行才会退出
-4 如果需要等待的任务的WorkerTask，就直接在NamedThread上抢需要等待任务的执行权，抢到了就直接执行，没抢到说明其正在被其他线程执行
+1 此方法必须在NamedThread上执行，因为状态的初始值是ProcessNamedThreadTasks。用死循环来取任务，派发执行。
+2 如果需要等待的任务是NamedTask，就采取WaitOnNamedThreadForTasks的操作。创建一个FReturnGraphTask，把需要等待Task作为前置。然后NamedThread死循环执行任务，取不到任务就阻塞等待，直到FReturnGraphTask执行才会退出
+3 如果需要等待的任务的WorkerTask，就直接在NamedThread上抢需要等待任务的执行权，抢到了就直接执行，没抢到说明其正在被其他线程执行
