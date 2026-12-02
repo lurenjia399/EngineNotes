@@ -171,7 +171,16 @@ void ReleaseTickGroup(
 		{
 			if (TickCompletionEvents[Block].Num())
 			{
+				// 
+				if (GIdleTaskWorkMS >= 0.0)
+				{
+					FTaskGraphInterface::Get().ProcessUntilTasksComplete(
+						TickCompletionEvents[Block], 
+							ENamedThreads::GameThread, IdleWorkUpdate);
+
+				}
 				// 等待Task执行完。游戏线程会一直取任务，取不到就阻塞等待TickCompletionEvents[Block]执行完，TickCompletionEvents[Block]这个里存放的就是以Block作为EndTickGroup的Task
+				else
 				{
 					FTaskGraphInterface::Get().WaitUntilTasksComplete(
 						TickCompletionEvents[Block], ENamedThreads::GameThread);
