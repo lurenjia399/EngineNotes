@@ -283,24 +283,23 @@ virtual void RunTickGroup(ETickingGroup Group, bool bBlockTillComplete ) overrid
 {
 	// 派发任务到工作队列中，等游戏线程或者工作线程取任务执行
 	TickTaskSequencer.ReleaseTickGroup(Group, bBlockTillComplete);
-	// 推进到下一个TickGroup
+	// 推进到下一个TickGroup。Group已经派发完了，往后推进
 	Context.TickGroup = ETickingGroup(Context.TickGroup + 1);
-	// 
+	// 如果是阻塞等待的情况
 	if (bBlockTillComplete)
 	{
-		QUICK_SCOPE_CYCLE_COUNTER(STAT_TickTask_RunTickGroup_BlockTillComplete);
-
 		bool bFinished = false;
 		for (int32 Iterations = 0;Iterations < 101; Iterations++)
 		{
+			// 为新添加Group+1的TickFunction创建出对应的Task
 			int32 Num = 0;
 			for( int32 LevelIndex = 0; LevelIndex < LevelList.Num(); LevelIndex++ )
 			{
 				Num += LevelList[LevelIndex]->QueueNewlySpawned(Context.TickGroup);
 			}
+			// 如果Group+1是TG_NewlySpawned阶段，就派发这些Task
 			if (Num && Context.TickGroup == TG_NewlySpawned)
 			{
-				SCOPE_CYCLE_COUNTER(STAT_TG_NewlySpawned);
 				TickTaskSequencer.ReleaseTickGroup(TG_NewlySpawned, true);
 			}
 			else

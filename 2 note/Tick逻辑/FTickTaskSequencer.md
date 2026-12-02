@@ -171,7 +171,7 @@ void ReleaseTickGroup(
 		{
 			if (TickCompletionEvents[Block].Num())
 			{
-				// 
+				// 根据不同的枚举执行不同的操作，这里默认情况下和WaitUntilTasksComplete一致。
 				if (GIdleTaskWorkMS >= 0.0)
 				{
 					FTaskGraphInterface::Get().ProcessUntilTasksComplete(
