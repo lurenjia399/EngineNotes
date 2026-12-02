@@ -242,10 +242,10 @@ void DispatchTickGroup(
 	// 相同的步骤，这只是低优先级的Task队列
 	for (int32 IndexInner = 0; IndexInner < TG_MAX; IndexInner++)
 	{
-		TArray<FTickGraphTask*>& TickArray = TickTasks[WorldTickGroup][IndexInner]; //-V781
+		TArray<FTickGraphTask*>& TickArray = TickTasks[WorldTickGroup][IndexInner];
 		if (IndexInner < WorldTickGroup)
 		{
-			check(TickArray.Num() == 0); // makes no sense to have and end TG before the start TG
+			check(TickArray.Num() == 0);
 		}
 		else
 		{
