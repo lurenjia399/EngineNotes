@@ -1,10 +1,10 @@
 # WriteClientConfiguration
 ```cpp
 bool UE::ModelContextProtocol::WriteClientConfiguration(
-	EModelContextProtocolClient Client, // AI客户端的类型
-	uint32 Port, 
-	const FString& UrlPath, 
-	const FString& BaseDirectory)
+	EModelContextProtocolClient Client, // AI客户端的类型。claude，codex，gemini之类的
+	uint32 Port, // 端口号。默认时8000
+	const FString& UrlPath, // url的路径
+	const FString& BaseDirectory) // 配置文件存放的文件夹
 {
 	const Private::FClientConfigDescriptor Descriptor = 
 		Private::GetClientConfigDescriptor(Client);
@@ -21,6 +21,7 @@ bool UE::ModelContextProtocol::WriteClientConfiguration(
 		: BaseDirectory;
 	const FString FilePath = FPaths::Combine(
 		RootDirectory, Descriptor.RelativeFilePath);
+	// codex的bIsToml为true，只有Codex配置文件的类型是.Toml
 	if (Descriptor.bIsToml)
 	{
 		return Private::WriteTomlClientConfiguration(FilePath, ServerUrl);
@@ -32,3 +33,7 @@ bool UE::ModelContextProtocol::WriteClientConfiguration(
 	}
 }
 ```
+1 根据不同的AI客户端，在项目路径下写入连接mcp的url。
+2 比如拿Codex举例，使用 ModelContextProtocol.GenerateClientConfig Codex 命令，他就会在项目路径下生成.toml文件，文件内容是
+[mcp_servers.unreal-mcp]
+url = "http://127.0.0.1:8000/mcp"
