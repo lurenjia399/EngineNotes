@@ -37,3 +37,5 @@ bool UE::ModelContextProtocol::WriteClientConfiguration(
 2 比如拿Codex举例，使用 ModelContextProtocol.GenerateClientConfig Codex 命令，他就会在项目路径下生成.toml文件，文件内容是
 [mcp_servers.unreal-mcp]
 url = "http://127.0.0.1:8000/mcp"
+
+# 
