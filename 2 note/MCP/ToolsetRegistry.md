@@ -9,5 +9,8 @@ IMPLEMENT_MODULE(FToolsetsModule, Toolsets)
 
 # RegisterAllToolsets
 ```cpp
-
+void FToolsetsModule::RegisterAllToolsets()
+{
+	
+}
 ```
