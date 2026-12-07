@@ -38,4 +38,75 @@ bool UE::ModelContextProtocol::WriteClientConfiguration(
 [mcp_servers.unreal-mcp]
 url = "http://127.0.0.1:8000/mcp"
 
-# 
+# CollectFunctionMetaData和ConvertToCachedEditorMetadata
+```cpp
+FModelContextProtocolFunctionMetaData CollectFunctionMetaData(
+	const UFunction* Function, // 需要收集元数据的UFunction
+	const FJsonSchemaPropertyFilter& PropertyFilter) // 过滤条件
+{
+	/*
+	1 元数据收集结果
+	struct FModelContextProtocolFunctionMetaData
+	{
+		// UFunction的注释，描述
+		TOptional<FText> Description;
+		// UFunction上属性的元数据
+		TMap<FString, FModelContextProtocolPropertyMetaData> PropertyMetaData;
+		FString WorldContext;
+	};
+	*/
+	FModelContextProtocolFunctionMetaData Result;
+	FJsonSchemaEditorMetadata EditorMetadata = 
+		FJsonSchemaGeneratorEditor::UStructToJsonSchemaMetadata(
+			Function, PropertyFilter, nullptr);
+	for (const auto& [PropertyPath, PropertyMetadataJsonObject] : EditorMetadata.GetPropertyMemberPathToPropertyMetadataMap())
+	{
+		if (!PropertyMetadataJsonObject.IsValid())
+		{
+			continue;
+		}
+
+		FModelContextProtocolPropertyMetaData PropertyMetaData;
+
+		FString DescriptionString;
+		if (PropertyMetadataJsonObject->TryGetStringField(TEXT("description"), DescriptionString) && !DescriptionString.IsEmpty())
+		{
+			PropertyMetaData.Description = FText::FromString(DescriptionString);
+		}
+
+		if (PropertyMetadataJsonObject->HasField(TEXT("default")))
+		{
+			const TSharedPtr<FJsonValue>& DefaultValue = PropertyMetadataJsonObject->Values.FindChecked(TEXT("default"));
+			if (DefaultValue.IsValid())
+			{
+				PropertyMetaData.DefaultValueJsonType = static_cast<uint8>(DefaultValue->Type);
+				switch (DefaultValue->Type)
+				{
+				case EJson::String:
+					PropertyMetaData.DefaultValue = DefaultValue->AsString();
+					break;
+				case EJson::Number:
+					PropertyMetaData.DefaultValue = FString::SanitizeFloat(DefaultValue->AsNumber());
+					break;
+				case EJson::Boolean:
+					PropertyMetaData.DefaultValue = DefaultValue->AsBool() ? TEXT("true") : TEXT("false");
+					break;
+				case EJson::Null:
+					PropertyMetaData.DefaultValue = TEXT("None");
+					break;
+				case EJson::Object:
+				case EJson::Array:
+					{
+						FString JsonString;
+						TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&JsonString);
+						FJsonSerializer::Serialize(DefaultValue, TEXT(""), Writer);
+						PropertyMetaData.DefaultValue = JsonString;
+					}
+					break;
+				default:
+					break;
+				}
+			}
+		}
+}
+```
