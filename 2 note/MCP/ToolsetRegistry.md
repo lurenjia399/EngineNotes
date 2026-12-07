@@ -30,3 +30,4 @@ void FToolsetsModule::RegisterAllToolsets()
 	UToolsetRegistry::RegisterToolsetClass(UHTTeachCloneToolset::StaticClass());
 }
 ```
+1 注册工具的方法，通过UToolsetRegistry::RegisterToolsetClass方法来注册工具
