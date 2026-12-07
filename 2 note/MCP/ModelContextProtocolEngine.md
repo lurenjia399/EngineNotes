@@ -83,8 +83,4 @@ FJsonSchemaEditorMetadata ConvertToCachedEditorMetadata(
 ```
 1 CollectFunctionMetaData这个方法就是收集UFunction的元数据信息，包括收集方法的注释，参数，默认值等信息。收集的结果放到FModelContextProtocolFunctionMetaData这个结构中。
 2 ConvertToCachedEditorMetadata这个方法就是把收集到的元数据信息转换回Schema生成器需要的FJsonSchemaEditorMetadata。
-
-# UModelContextProtocolToolLibrary
-```cpp
-
-```
+3 这套收集元数据的方式需要通过继承UModelContextProtocolToolLibrary这个类，只能收集这个类里面的方法，目前弃用。
