@@ -50,63 +50,40 @@ FModelContextProtocolFunctionMetaData CollectFunctionMetaData(
 	{
 		// UFunction的注释，描述
 		TOptional<FText> Description;
+		
 		// UFunction上属性的元数据
 		TMap<FString, FModelContextProtocolPropertyMetaData> PropertyMetaData;
+		
+		// UFunction上的WorldContext属性，比如这个方法上的
+		//UFUNCTION(BlueprintCallable,meta = (WorldContext = "WorldContextObject"))
+		//static int32 CountActors(const UObject* WorldContextObject);
 		FString WorldContext;
 	};
 	*/
 	FModelContextProtocolFunctionMetaData Result;
-	FJsonSchemaEditorMetadata EditorMetadata = 
-		FJsonSchemaGeneratorEditor::UStructToJsonSchemaMetadata(
-			Function, PropertyFilter, nullptr);
-	for (const auto& [PropertyPath, PropertyMetadataJsonObject] : EditorMetadata.GetPropertyMemberPathToPropertyMetadataMap())
+	
 	{
-		if (!PropertyMetadataJsonObject.IsValid())
-		{
-			continue;
-		}
-
-		FModelContextProtocolPropertyMetaData PropertyMetaData;
-
-		FString DescriptionString;
-		if (PropertyMetadataJsonObject->TryGetStringField(TEXT("description"), DescriptionString) && !DescriptionString.IsEmpty())
-		{
-			PropertyMetaData.Description = FText::FromString(DescriptionString);
-		}
-
-		if (PropertyMetadataJsonObject->HasField(TEXT("default")))
-		{
-			const TSharedPtr<FJsonValue>& DefaultValue = PropertyMetadataJsonObject->Values.FindChecked(TEXT("default"));
-			if (DefaultValue.IsValid())
-			{
-				PropertyMetaData.DefaultValueJsonType = static_cast<uint8>(DefaultValue->Type);
-				switch (DefaultValue->Type)
-				{
-				case EJson::String:
-					PropertyMetaData.DefaultValue = DefaultValue->AsString();
-					break;
-				case EJson::Number:
-					PropertyMetaData.DefaultValue = FString::SanitizeFloat(DefaultValue->AsNumber());
-					break;
-				case EJson::Boolean:
-					PropertyMetaData.DefaultValue = DefaultValue->AsBool() ? TEXT("true") : TEXT("false");
-					break;
-				case EJson::Null:
-					PropertyMetaData.DefaultValue = TEXT("None");
-					break;
-				case EJson::Object:
-				case EJson::Array:
-					{
-						FString JsonString;
-						TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&JsonString);
-						FJsonSerializer::Serialize(DefaultValue, TEXT(""), Writer);
-						PropertyMetaData.DefaultValue = JsonString;
-					}
-					break;
-				default:
-					break;
-				}
-			}
-		}
+		//...
+	}
+	
+	return Result;
 }
 ```
+
+
+```cpp
+FJsonSchemaEditorMetadata ConvertToCachedEditorMetadata(
+	const FModelContextProtocolFunctionMetaData& FunctionMetaData)
+{
+	FJsonSchemaEditorMetadata EditorMetadata;
+	
+	{
+		// ...
+	}
+	
+	return EditorMetadata;
+}
+```
+1 CollectFunctionMetaData这个方法就是收集UFunction的元数据信息，包括收集方法的注释，参数，默认值等信息。收集的结果放到FModelContextProtocolFunctionMetaData这个结构中。
+2 ConvertToCachedEditorMetadata这个方法就是把收集到的元数据信息转换回Schema生成器需要的FJsonSchemaEditorMetadata。
+3 
