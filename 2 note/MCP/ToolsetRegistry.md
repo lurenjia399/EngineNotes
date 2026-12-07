@@ -11,6 +11,22 @@ IMPLEMENT_MODULE(FToolsetsModule, Toolsets)
 ```cpp
 void FToolsetsModule::RegisterAllToolsets()
 {
-	
+	// 注册UToolsetRegistrySubsystem
+	auto ToolsetRegistrySubsystem = UToolsetRegistrySubsystem::Get();
+	// 创建当前会话状态，并监听模块变化、代码重载、对象替换、蓝图编译及撤销操作
+	FMCPBlueprintFunctionProvider::Startup();
+	// 注册Niagara转换器，转换器负责Niagara类型的Schema
+	InstancedValueConverter = MakeShared<FToolsetNiagaraInstancedValueConverter>();
+	ToolsetRegistrySubsystem.GetValue()
+		->ToolsetRegistry.RegisterConverter(InstancedValueConverter);
+	TypeDefConverter = MakeShared<FToolsetNiagaraTypeDefinitionConverter>();
+	ToolsetRegistrySubsystem.GetValue()
+		->ToolsetRegistry.RegisterConverter(TypeDefConverter);
+		
+	// 注册支持的所有工具类，每新加一个工具，就需要在这边手动注册一下
+	UToolsetRegistry::RegisterToolsetClass(UEditorAppToolset::StaticClass());
+	UToolsetRegistry::RegisterToolsetClass(UObjectToolset::StaticClass());
+	UToolsetRegistry::RegisterToolsetClass(UWidgetAnimationToolset::StaticClass());
+	UToolsetRegistry::RegisterToolsetClass(UHTTeachCloneToolset::StaticClass());
 }
 ```
