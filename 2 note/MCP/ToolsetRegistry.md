@@ -31,3 +31,19 @@ void FToolsetsModule::RegisterAllToolsets()
 }
 ```
 1 注册工具的方法，通过UToolsetRegistry::RegisterToolsetClass方法来注册工具
+
+# RegisterToolsetClass
+```cpp
+void UToolsetRegistry::RegisterToolsetClass(
+	TSubclassOf<UToolsetDefinition> InToolsetClass)
+{
+	// 创建FFunctionLibraryToolset
+	TSharedPtr<FFunctionLibraryToolset> Toolset =
+		MakeShared<FFunctionLibraryToolset>(InToolsetClass);
+	// 把创建出的FFunctionLibraryToolset注册到ToolsetRegistrySubsystem里
+	ToolsetRegistrySubsystem.GetValue()->ToolsetRegistry.RegisterToolset(Toolset)
+
+}
+```
+1 FFunctionLibraryToolset的构造函数中会筛选工具类中的方法，能够执行的方法必须时静态的，被AICallable修饰的。
+2 FFunctionLibraryToolset内部会存有Tolls的Map，key就是方法名称，value就是FObjectFunctionToolCall调用结构。
