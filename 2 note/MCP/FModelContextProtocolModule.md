@@ -2,7 +2,11 @@
 ```cpp
 void FModelContextProtocolModule::StartServer(uint32 Port, const FString& UrlPath)
 {
-	// 如果当前mcp服务器正在tick中，就不能立刻开始StartServer，需要延后
+	// 如果当前mcp服务器正在tick中，就不能立刻开始StartServer，需要等Tick执行完延后执行。
+	/*
+	1 延后执行，就是通过AsyncTask(ENamedThreads::GameThread,...)方法，先创建Task塞入到游戏线程的工作队列里面
+	2 等游戏线程的Tick执行完后，就会从工作队列中取任务，然后重新执行StartServer
+	*/
 	if (Server && Server->IsTicking())
 	{
 		bPendingServerStart = true;
