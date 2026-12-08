@@ -18,6 +18,11 @@ void FModelContextProtocolModule::StartServer(uint32 Port, const FString& UrlPat
 	}
 	
 	// 创建出FModelContextProtocolServer，充当mcp服务器，然后执行其StartServer方法
+	/*
+	1 StartServer方法会创建出FMCPHttpServer，FHttpListener，启动底层HTTP服务
+	2 绑定路由，VERB_POST，VERB_GET，VERB_DELETE
+	3 注册Tick
+	*/
 	if (!Server)
 	{
 		Server = MakeUnique<FModelContextProtocolServer>();
