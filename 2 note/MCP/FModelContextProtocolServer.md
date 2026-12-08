@@ -53,6 +53,10 @@ bool FModelContextProtocolServer::ProcessJsonRpcCall(
 	const TSharedPtr<FJsonObject>& Params, // 从请求报文中解析出的Params
 	const FHttpResultCallback& OnComplete) // 处理完执行的回调
 {
-	
+	// Ping操作，
+	if (Method == UE::ModelContextProtocol::Private::Methods::Ping)
+	{
+		return ProcessPingJsonRpcCall(Request, RequestId, OnComplete);
+	}
 }
 ```
