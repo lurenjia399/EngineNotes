@@ -53,43 +53,7 @@ bool FModelContextProtocolServer::ProcessJsonRpcCall(
 	const TSharedPtr<FJsonObject>& Params, // 从请求报文中解析出的Params
 	const FHttpResultCallback& OnComplete) // 处理完执行的回调
 {
-	if (Method == UE::ModelContextProtocol::Private::Methods::Ping)
-	{
-		return ProcessPingJsonRpcCall(Request, RequestId, OnComplete);
-	}
-	if (Method == UE::ModelContextProtocol::Private::Methods::Initialize)
-	{
-		return ProcessInitializeJsonRpcCall(Request,RequestId,Params,OnComplete);
-	}
-	if (Method == UE::ModelContextProtocol::Private::Methods
-		::NotificationsInitialized)
-	{
-		return ProcessInitializedNotificationJsonRpcCall(Request, 
-			RequestId, Params, SessionRef, OnComplete);
-	}
-	if (Method == UE::ModelContextProtocol::Private::Methods
-		::NotificationsCancelled)
-	{
-		return ProcessNotificationCancelledJsonRpcCall(Request, 
-			RequestId, Params, SessionRef, OnComplete);
-	}
-	if (Method == UE::ModelContextProtocol::Private::Methods::ToolsList)
-	{
-		return ProcessListToolsJsonRpcCall(Request, 
-			RequestId, Params, SessionRef, OnComplete);
-	}
-	if (Method == UE::ModelContextProtocol::Private::Methods::ToolsCall)
-	{
-		return ProcessToolCallJsonRpcCall(Request, 
-			RequestId, Params, SessionRef, OnComplete);
-	}
-	if (Method == UE::ModelContextProtocol::Private::Methods::ResourcesList)
-	{
-		return ProcessListResourcesJsonRpcCall(Request, 
-			RequestId, Params, SessionRef, OnComplete);
-	}
-	return ProcessReadResourceJsonRpcCall(Request, 
-		RequestId, Params, SessionRef, OnComplete);
+	// 省略掉，简单的根据枚举不同，执行不同的方法
 }
 ```
 
@@ -99,7 +63,7 @@ bool FModelContextProtocolServer::ProcessJsonRpcCall(
 | Initialize               | ProcessInitializeJsonRpcCall              | AI客户端发送Initialize，mcp服务器收到后创建会话，协商版本                          |
 | NotificationsInitialized | ProcessInitializedNotificationJsonRpcCall | AI客户端收到Initialize后，把NotificationsInitialized发回mcp服务器，表示接收协商结果 |
 | NotificationsCancelled   | ProcessNotificationCancelledJsonRpcCall   | AI客户端发送NotificationsCancelled，mcp服务器收到后会取消一个正在执行的调用           |
-| ToolsList                | ProcessListToolsJsonRpcCall               |                                                               |
+| ToolsList                | ProcessListToolsJsonRpcCall               | AI客户端发送ToolsList，mcp服务器收到后会遍历模块中的所有可用Tools，把结果返回给AI客户端        |
 | ToolsCall                | ProcessToolCallJsonRpcCall                |                                                               |
 | ResourcesList            | ProcessListResourcesJsonRpcCall           |                                                               |
 | ResourcesRead            | ProcessReadResourceJsonRpcCall            |                                                               |
