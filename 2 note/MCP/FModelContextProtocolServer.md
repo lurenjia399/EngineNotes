@@ -65,5 +65,5 @@ bool FModelContextProtocolServer::ProcessJsonRpcCall(
 | NotificationsCancelled   | ProcessNotificationCancelledJsonRpcCall   | AI客户端发送NotificationsCancelled，mcp服务器收到后会取消一个正在执行的调用                                      |
 | ToolsList                | ProcessListToolsJsonRpcCall               | AI客户端发送ToolsList，mcp服务器收到后会遍历模块中的所有可用Tools，把结果返回给AI客户端                                   |
 | ToolsCall                | ProcessToolCallJsonRpcCall                | AI客户端发送ToolsCall，报文中携带了Tool的名称，参数等信息。mcp服务器收到后就从模块中找对应的Tool，然后执行RunAsync去执行工具，把结果返回AI客户端 |
-| ResourcesList            | ProcessListResourcesJsonRpcCall           |                                                                                          |
+| ResourcesList            | ProcessListResourcesJsonRpcCall           | AI客户端发送ResourcesList，mcp服务器收到后就遍历模块中所有的资源（文档，配置等信息），把结果返回AI客户端                           |
 | ResourcesRead            | ProcessReadResourceJsonRpcCall            |                                                                                          |
