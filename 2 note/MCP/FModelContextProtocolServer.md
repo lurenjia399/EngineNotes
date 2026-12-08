@@ -53,48 +53,53 @@ bool FModelContextProtocolServer::ProcessJsonRpcCall(
 	const TSharedPtr<FJsonObject>& Params, // 从请求报文中解析出的Params
 	const FHttpResultCallback& OnComplete) // 处理完执行的回调
 {
-	// Ping操作。用于探测服务是否相应
 	if (Method == UE::ModelContextProtocol::Private::Methods::Ping)
 	{
 		return ProcessPingJsonRpcCall(Request, RequestId, OnComplete);
 	}
-	// Initialize操作。创建FModelContextProtocolSession会话，协商协议版本
 	if (Method == UE::ModelContextProtocol::Private::Methods::Initialize)
 	{
 		return ProcessInitializeJsonRpcCall(Request,RequestId,Params,OnComplete);
 	}
-	// NotificationsInitialized操作。
 	if (Method == UE::ModelContextProtocol::Private::Methods
 		::NotificationsInitialized)
 	{
 		return ProcessInitializedNotificationJsonRpcCall(Request, 
 			RequestId, Params, SessionRef, OnComplete);
 	}
-	
 	if (Method == UE::ModelContextProtocol::Private::Methods
 		::NotificationsCancelled)
 	{
 		return ProcessNotificationCancelledJsonRpcCall(Request, 
 			RequestId, Params, SessionRef, OnComplete);
 	}
-	
 	if (Method == UE::ModelContextProtocol::Private::Methods::ToolsList)
 	{
-		return ProcessListToolsJsonRpcCall(Request, RequestId, Params, SessionRef, OnComplete);
+		return ProcessListToolsJsonRpcCall(Request, 
+			RequestId, Params, SessionRef, OnComplete);
 	}
-	
 	if (Method == UE::ModelContextProtocol::Private::Methods::ToolsCall)
 	{
-		return ProcessToolCallJsonRpcCall(Request, RequestId, Params, SessionRef, OnComplete);
+		return ProcessToolCallJsonRpcCall(Request, 
+			RequestId, Params, SessionRef, OnComplete);
 	}
-	
 	if (Method == UE::ModelContextProtocol::Private::Methods::ResourcesList)
 	{
-		return ProcessListResourcesJsonRpcCall(Request, RequestId, Params, SessionRef, OnComplete);
+		return ProcessListResourcesJsonRpcCall(Request, 
+			RequestId, Params, SessionRef, OnComplete);
 	}
-
-	check(Method == UE::ModelContextProtocol::Private::Methods::ResourcesRead);
-	
-	return ProcessReadResourceJsonRpcCall(Request, RequestId, Params, SessionRef, OnComplete);
+	return ProcessReadResourceJsonRpcCall(Request, 
+		RequestId, Params, SessionRef, OnComplete);
 }
 ```
+
+| Method                   | 方法                                        | 作用                                                            |
+| ------------------------ | ----------------------------------------- | ------------------------------------------------------------- |
+| Ping                     | ProcessPingJsonRpcCall                    |                                                               |
+| Initialize               | ProcessInitializeJsonRpcCall              | AI客户端发送Initialize，mcp服务器收到后创建会话，协商版本                          |
+| NotificationsInitialized | ProcessInitializedNotificationJsonRpcCall | AI客户端收到Initialize后，把NotificationsInitialized发回mcp服务器，表示接收协商结果 |
+| NotificationsCancelled   | ProcessNotificationCancelledJsonRpcCall   | AI客户端发送NotificationsCancelled，mcp服务器收到后会取消一个正在执行的调用           |
+| ToolsList                | ProcessListToolsJsonRpcCall               |                                                               |
+| ToolsCall                | ProcessToolCallJsonRpcCall                |                                                               |
+| ResourcesList            | ProcessListResourcesJsonRpcCall           |                                                               |
+| ResourcesRead            | ProcessReadResourceJsonRpcCall            |                                                               |
