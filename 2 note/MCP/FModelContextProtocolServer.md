@@ -63,5 +63,38 @@ bool FModelContextProtocolServer::ProcessJsonRpcCall(
 	{
 		return ProcessInitializeJsonRpcCall(Request,RequestId,Params,OnComplete);
 	}
+	// NotificationsInitialized操作。
+	if (Method == UE::ModelContextProtocol::Private::Methods
+		::NotificationsInitialized)
+	{
+		return ProcessInitializedNotificationJsonRpcCall(Request, 
+			RequestId, Params, SessionRef, OnComplete);
+	}
+	
+	if (Method == UE::ModelContextProtocol::Private::Methods
+		::NotificationsCancelled)
+	{
+		return ProcessNotificationCancelledJsonRpcCall(Request, 
+			RequestId, Params, SessionRef, OnComplete);
+	}
+	
+	if (Method == UE::ModelContextProtocol::Private::Methods::ToolsList)
+	{
+		return ProcessListToolsJsonRpcCall(Request, RequestId, Params, SessionRef, OnComplete);
+	}
+	
+	if (Method == UE::ModelContextProtocol::Private::Methods::ToolsCall)
+	{
+		return ProcessToolCallJsonRpcCall(Request, RequestId, Params, SessionRef, OnComplete);
+	}
+	
+	if (Method == UE::ModelContextProtocol::Private::Methods::ResourcesList)
+	{
+		return ProcessListResourcesJsonRpcCall(Request, RequestId, Params, SessionRef, OnComplete);
+	}
+
+	check(Method == UE::ModelContextProtocol::Private::Methods::ResourcesRead);
+	
+	return ProcessReadResourceJsonRpcCall(Request, RequestId, Params, SessionRef, OnComplete);
 }
 ```
