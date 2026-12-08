@@ -57,13 +57,13 @@ bool FModelContextProtocolServer::ProcessJsonRpcCall(
 }
 ```
 
-| Method                   | 方法                                        | 作用                                                            |
-| ------------------------ | ----------------------------------------- | ------------------------------------------------------------- |
-| Ping                     | ProcessPingJsonRpcCall                    |                                                               |
-| Initialize               | ProcessInitializeJsonRpcCall              | AI客户端发送Initialize，mcp服务器收到后创建会话，协商版本                          |
-| NotificationsInitialized | ProcessInitializedNotificationJsonRpcCall | AI客户端收到Initialize后，把NotificationsInitialized发回mcp服务器，表示接收协商结果 |
-| NotificationsCancelled   | ProcessNotificationCancelledJsonRpcCall   | AI客户端发送NotificationsCancelled，mcp服务器收到后会取消一个正在执行的调用           |
-| ToolsList                | ProcessListToolsJsonRpcCall               | AI客户端发送ToolsList，mcp服务器收到后会遍历模块中的所有可用Tools，把结果返回给AI客户端        |
-| ToolsCall                | ProcessToolCallJsonRpcCall                |                                                               |
-| ResourcesList            | ProcessListResourcesJsonRpcCall           |                                                               |
-| ResourcesRead            | ProcessReadResourceJsonRpcCall            |                                                               |
+| Method                   | 方法                                        | 作用                                                                                       |
+| ------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Ping                     | ProcessPingJsonRpcCall                    |                                                                                          |
+| Initialize               | ProcessInitializeJsonRpcCall              | AI客户端发送Initialize，mcp服务器收到后创建会话，协商版本                                                     |
+| NotificationsInitialized | ProcessInitializedNotificationJsonRpcCall | AI客户端收到Initialize后，把NotificationsInitialized发回mcp服务器，表示接收协商结果                            |
+| NotificationsCancelled   | ProcessNotificationCancelledJsonRpcCall   | AI客户端发送NotificationsCancelled，mcp服务器收到后会取消一个正在执行的调用                                      |
+| ToolsList                | ProcessListToolsJsonRpcCall               | AI客户端发送ToolsList，mcp服务器收到后会遍历模块中的所有可用Tools，把结果返回给AI客户端                                   |
+| ToolsCall                | ProcessToolCallJsonRpcCall                | AI客户端发送ToolsCall，报文中携带了Tool的名称，参数等信息。mcp服务器收到后就从模块中找对应的Tool，然后执行RunAsync去执行工具，把结果返回AI客户端 |
+| ResourcesList            | ProcessListResourcesJsonRpcCall           |                                                                                          |
+| ResourcesRead            | ProcessReadResourceJsonRpcCall            |                                                                                          |
