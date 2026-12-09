@@ -59,7 +59,7 @@ bool FModelContextProtocolServer::ProcessJsonRpcCall(
 
 | Method                   | 方法                                        | 作用                                                                                       |
 | ------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Ping                     | ProcessPingJsonRpcCall                    |                                                                                          |
+| Ping                     | ProcessPingJsonRpcCall                    | AI客户端发送Ping，mcp服务器收到回复                                                                   |
 | Initialize               | ProcessInitializeJsonRpcCall              | AI客户端发送Initialize，mcp服务器收到后创建会话，协商版本                                                     |
 | NotificationsInitialized | ProcessInitializedNotificationJsonRpcCall | AI客户端收到Initialize后，把NotificationsInitialized发回mcp服务器，表示接收协商结果                            |
 | NotificationsCancelled   | ProcessNotificationCancelledJsonRpcCall   | AI客户端发送NotificationsCancelled，mcp服务器收到后会取消一个正在执行的调用                                      |
