@@ -16,7 +16,37 @@ class FFunctionLibraryToolset : public FToolset
 ```cpp
 TSharedPtr<FJsonObject> FFunctionLibraryToolset::GenerateSchema() const
 {
+	// 创建Schema，就是一个JsonObject对象
+	TSharedPtr<FJsonObject> Schema = MakeShared<FJsonObject>();
+	// 向JsonObject中添加字段。三个字段分别是工具集名称、版本、说明
+	Schema->SetStringField(FString(TEXT("name")), GetToolsetName());
+	Schema->SetStringField(FString(TEXT("version")), GetToolsetVersion());
+	Schema->SetStringField(FString(TEXT("description")), GetToolsetDescription());
 	
+	// tools字段，表示工具中包含的各种工具方法
+	Schema->SetArrayField(FString(TEXT("tools")), ToolsArray);
 }
 ```
-
+1 生成工具Object的Schema，就是Json文件，类似于
+```json
+{
+  "name": "Toolsets.HTTeachCloneToolset",
+  "version": "1.0",
+  "description": "教学副本配置工具",
+  "tools": [
+    {
+      "name": "Toolsets.HTTeachCloneToolset.GetTeachCloneConfig",
+      "description": "读取角色教学配置",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "CharacterId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+2 Json文件的作用就是，让AI客户端和大模型理解工具具体是干什么的。mcp服务器会通过Schema注册工具暴露给AI客户端，让AI客户端知道工具能够使用。
