@@ -14,6 +14,9 @@ class FFunctionLibraryToolset : public FToolset
 
 # GenerateSchema
 ```cpp
-
+TSharedPtr<FJsonObject> FFunctionLibraryToolset::GenerateSchema() const
+{
+	
+}
 ```
 
