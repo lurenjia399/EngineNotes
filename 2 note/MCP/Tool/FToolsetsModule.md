@@ -44,4 +44,4 @@ void UToolsetRegistry::RegisterToolsetClass(
 ```
 1 FFunctionLibraryToolset的构造函数中会筛选工具类中的方法，能够执行的方法必须时静态的，被AICallable修饰的。
 2 FFunctionLibraryToolset内部会存有Tolls的Map，key就是方法名称，value就是FObjectFunctionToolCall调用结构。
-3 这个方法的作用就是把注册的UFunction上的元数据都收集到ToolsetRegistrySubsystem里面。
+3 用FFunctionLibraryToolset工具包装具体的工具类，然后把FFunctionLibraryToolset塞入到ToolsetRegistrySubsystem中。
