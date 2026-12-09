@@ -4,9 +4,7 @@ IMPLEMENT_MODULE(FToolsetsModule, Toolsets)
 ```
 1 注册模块
 2 编辑器启动，读取UnrealEditor.modules文件中的dll映射，然后通过LoadLibrary加载dll文件，
-3 然后就会加载FToolsetsModule，在FModuleManager::LoadModuleWithFailureReason方法中加载模块，加载的模块得先用IMPLEMENT_MODULE声明。
-4 紧接着调用StartupModule方法，在编辑器加载好后执行RegisterAllToolsets方法。
-
+3 通过`FModuleManager`调用StartupModule方法，在编辑器加载好后执行RegisterAllToolsets方法。
 # RegisterAllToolsets
 ```cpp
 void FToolsetsModule::RegisterAllToolsets()
@@ -31,3 +29,19 @@ void FToolsetsModule::RegisterAllToolsets()
 }
 ```
 1 注册工具的方法，通过UToolsetRegistry::RegisterToolsetClass方法来注册工具
+# RegisterToolsetClass
+```cpp
+void UToolsetRegistry::RegisterToolsetClass(
+	TSubclassOf<UToolsetDefinition> InToolsetClass)
+{
+	// 创建FFunctionLibraryToolset
+	TSharedPtr<FFunctionLibraryToolset> Toolset =
+		MakeShared<FFunctionLibraryToolset>(InToolsetClass);
+	// 把创建出的FFunctionLibraryToolset注册到ToolsetRegistrySubsystem里
+	ToolsetRegistrySubsystem.GetValue()->ToolsetRegistry.RegisterToolset(Toolset)
+
+}
+```
+1 FFunctionLibraryToolset的构造函数中会筛选工具类中的方法，能够执行的方法必须时静态的，被AICallable修饰的。
+2 FFunctionLibraryToolset内部会存有Tolls的Map，key就是方法名称，value就是FObjectFunctionToolCall调用结构。
+3 这个方法的作用就是把注册的UFunction上的元数据都收集到ToolsetRegistrySubsystem里面。
