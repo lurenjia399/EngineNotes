@@ -39,4 +39,5 @@ https://www.unrealengine.com/zh-CN/blog/optimizing-tarray-usage-for-performance
 
 # tmap扩容崩溃
 1 定义了一个FGCObject对象A，玩法Actor中用TMap存储了多个对象A。在玩法的过程中会从TMap中remove对象A，在对象A析构的时候崩溃。崩溃的堆栈在UGCObjectReferencer::RemoveObject这个方法的check(NumRemoved == 1);地方。
-发生崩溃的原因是TMap扩容了，FGCObject构造函数中会把指针记录在全局GGCObjectReferencer对象中，在对象A析构的时候会执行RemoveObject，旧的地址上因为扩容挪位置了导致，Remove失败，触发了check导致的崩溃。
+原因：是TMap扩容了，FGCObject构造函数中会把指针记录在全局GGCObjectReferencer对象中，在对象A析构的时候会执行RemoveObject，旧的地址上因为扩容挪位置了导致，Remove失败，触发了check导致的崩溃。
+解决：去掉继承FGCObject，直接用UPROPERTY标记纳入到GC流程中。或者是TMap中存储智能指针UniquePtr，USharedPtr，这样扩容也不会
