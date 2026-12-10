@@ -36,3 +36,5 @@ class TSparseArray//稀疏数组和数组的区别就是元素可以不连续
 # TArray
 为性能表现最优化TArray的使用，TInlineAllocator和TFixedAllocator作用
 https://www.unrealengine.com/zh-CN/blog/optimizing-tarray-usage-for-performance
+
+# tmap扩容崩溃
