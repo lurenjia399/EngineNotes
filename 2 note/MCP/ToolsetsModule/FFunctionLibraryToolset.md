@@ -49,4 +49,4 @@ TSharedPtr<FJsonObject> FFunctionLibraryToolset::GenerateSchema() const
   ]
 }
 ```
-2 Json文件的作用就是，让AI客户端和大模型理解工具具体是干什么的。mcp服务器会通过Schema注册工具暴露给AI客户端，让AI客户端知道工具能够使用。
+2 把工具中的元数据都转成json文件

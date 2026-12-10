@@ -36,7 +36,6 @@ void FModelContextProtocolEditorModule::StartupModule()
 	}
 }
 ```
-1 FModelContextProtocolEditorModule这个模块的初始化方法。
-2 初始化里面就是会把Toolsets模块中注册的工具，把工具中的方法都生成FToolsetRegistryToolAdapter对象。
-3 FToolsetRegistryToolAdapter对象会被添加到mcp模块的Tools数组中，也会被mcpEditor模块持有的FToolsetRegistryToolAdapterManager来管理。
-3 mcp服务器如果收到toll/list的消息，就可以遍历mcp模块中的Tools，把其中记录的工具方法返回给AI客户端。
+1 FModelContextProtocolEditorModule这个模块的初始化方法。初始化分成两个部分，一个是注册工具，一个是开启mcp服务器。
+2 在第一部分中，会把Toolsets模块中注册的工具，把工具中的方法都生成FToolsetRegistryToolAdapter对象。 FToolsetRegistryToolAdapter对象会被添加到mcp模块的Tools数组中，也会被mcpEditor模块持有的FToolsetRegistryToolAdapterManager来管理。
+3 在第二部分中，会直接调用mcp模块的StartServer，开启mcp服务器。
