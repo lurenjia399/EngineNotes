@@ -9,9 +9,9 @@ void UNetDriver::TickFlush(float DeltaSeconds)
 		/*
 		1 MapChangedGroupIds是一个Map，key是Actor，value是GroupID。在服务器上ActorA的GroupID是1，可能意思就是ActorA在房间1中。MapChangedGroupIds的添加由
 AActor::SetGroupId方法来触发，也就是想把Actor从房间1切换到房间2。
-		2 RefreshChannelRelevantTime方法有两个作用，第一个是改变Actor的相关性时间，第二个是关掉和Actor组不同的ActorChannel
-		3 第一个相关性时间改变为GetElapsedTime() - RelevantTimeout，能立刻触发相关性判断，判断为不相关，不相关就不会同步给其他玩家，其他玩家就看不到了。也就是房间1的玩家看不到Actor了。
-		4 第二个关掉组不同的ActorChannel，如果切换房间的是playercontroller，
+		2 RefreshChannelRelevantTime方法有两个作用，第一个是改变ActorA的相关性时间，第二个是关掉和Actor组不同的ActorChannel
+		3 第一个相关性时间改变为GetElapsedTime() - RelevantTimeout，能立刻触发相关性判断，判断为不相关，不相关就不会同步给其他玩家，其他玩家就看不到了。也就是与当前房间1相连的所有客户端都看不到ActorA了。
+		4 第二个如果ActorA是playercontroller，就关掉playercontroller所在的clientConnection上组不同的ActorChannel，意思就是ActorA的客户端看不到房间1里的Actor了。意思就是在房间1中所有与ActorA组不同的Actor，都会删掉ActorChannel。
 		*/
 		for (auto It = MapChangedGroupIds.CreateIterator(); It; ++It)
 		{
