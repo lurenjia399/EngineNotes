@@ -216,7 +216,7 @@ static inline FCellCoord GetCellCoords(const FVector& InPos, int32 InCellSize, i
 
 ```cpp
 // 判断Grid是否加载
-bool UHTUtil::IsCollisionLoaded(const UObject* WorldContextObject, const TArray<FName>& GridList, const FTransform& Transform)
+bool IsCollisionLoaded(const UObject* WorldContextObject, const TArray<FName>& GridList, const FTransform& Transform)
 {
 	if (!WorldContextObject)
 	{

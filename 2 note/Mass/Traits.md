@@ -115,7 +115,7 @@ void UMassVisualizationTrait::BuildTemplate(FMassEntityTemplateBuildContext& Bui
 
 # 3 UMassAgentTransformSyncTrait
 ```cpp
-void UHTMassAgentTransformSyncTrait::BuildTemplate(FMassEntityTemplateBuildContext& BuildContext, const UWorld& World) const
+void UMassAgentTransformSyncTrait::BuildTemplate(FMassEntityTemplateBuildContext& BuildContext, const UWorld& World) const
 {
 	// 添加缓存RootComp的Fragment，表示Actor位置
 	BuildContext.AddFragment<FMassSceneComponentWrapperFragment>();
@@ -151,12 +151,12 @@ void UHTMassAgentTransformSyncTrait::BuildTemplate(FMassEntityTemplateBuildConte
 	// 
 	if (EnumHasAnyFlags(SyncDirection, EMassTranslationDirection::ActorToMass))
 	{
-		BuildContext.AddTranslator<UHTCrowdTransformToMassTranslator>();
+		BuildContext.AddTranslator<UCrowdTransformToMassTranslator>();
 	}
 
 	if (EnumHasAnyFlags(SyncDirection, EMassTranslationDirection::MassToActor))
 	{
-		BuildContext.AddTranslator<UHTMassTransformToActorTranslator>();
+		BuildContext.AddTranslator<UMassTransformToActorTranslator>();
 	}
 }
 ```

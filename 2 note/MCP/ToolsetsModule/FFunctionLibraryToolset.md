@@ -30,12 +30,12 @@ TSharedPtr<FJsonObject> FFunctionLibraryToolset::GenerateSchema() const
 1 生成工具Object的Schema，就是Json文件，类似于
 ```json
 {
-  "name": "Toolsets.HTTeachCloneToolset",
+  "name": "Toolsets.TeachCloneToolset",
   "version": "1.0",
   "description": "教学副本配置工具",
   "tools": [
     {
-      "name": "Toolsets.HTTeachCloneToolset.GetTeachCloneConfig",
+      "name": "Toolsets.TeachCloneToolset.GetTeachCloneConfig",
       "description": "读取角色教学配置",
       "inputSchema": {
         "type": "object",

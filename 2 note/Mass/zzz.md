@@ -7,7 +7,7 @@
 3 在HandleEvents方法中，会将Danger记录到Comp数组中，在TickAnnotation中会处理这个Danger。
 4 在TickAnnotation中会修改ZoneGraphAnnotationSubSystem中的AnnotationTagContainer成员变量。
 5 结束，通过TriggerDanger触发的最终目的就是修改AnnotationTagContainer这个变量。
-6 UZoneGraphAnnotationComponent这个Comp是挂在AHTMassCrowdSpawner这个上的。
+6 UZoneGraphAnnotationComponent这个Comp是挂在AMassCrowdSpawner这个上的。
 ```
 
 2 修改FMassZoneGraphAnnotationFragment
@@ -18,10 +18,10 @@
 
 3 stateTree更新状态
 ```cpp
-1 通过FHTMassZoneGraphAnnotationEvaluator这个，来获取entity身上的来观察FMassZoneGraphAnnotationFragment中的Tag，然后传递到statetree中
+1 通过FMassZoneGraphAnnotationEvaluator这个，来获取entity身上的来观察FMassZoneGraphAnnotationFragment中的Tag，然后传递到statetree中
 2 stateTree会根据这个Evaluator的Tag来进入Flee状态。
-3 执行FHTMassZoneGraphFindEscapeDanger这个Task，这个计算出EscapeTargetLocation
-4 FHTMassZoneGraphFindEscapeDanger
+3 执行FMassZoneGraphFindEscapeDanger这个Task，这个计算出EscapeTargetLocation
+4 FMassZoneGraphFindEscapeDanger
 4 然后执行FMassZoneGraphPathFollowTask这个Task，这个Task会设置MoveTarget,ShortPath,CacheLane这三个
 ```
 
@@ -30,7 +30,7 @@
 1 触发
 
 ```cpp
-1 AHTCrowdCharacterActorBase::TakeDamage 和 OnCapsuleBeginOverlap 这个方法中，会将受击信息存储到UHTMassComponentHitSubsystem中的Map里面，key是entity，value是受击信息，然后会发送SignalEntity
+1 ACrowdCharacterActorBase::TakeDamage 和 OnCapsuleBeginOverlap 这个方法中，会将受击信息存储到UMassComponentHitSubsystem中的Map里面，key是entity，value是受击信息，然后会发送SignalEntity
 2 然后播放受击montage，通过已经加载动画层，播放不同动画层上的受击montage
 ```
 
@@ -42,7 +42,7 @@
 
 3 stateTree更新状态
 ```cpp
-1 FHTMassComponentHitEvaluator 这个从UHTMassComponentHitSubsystem中根据entityhandle来获取HitResult击中信息，并根据信息来设置标志位
+1 FMassComponentHitEvaluator 这个从UMassComponentHitSubsystem中根据entityhandle来获取HitResult击中信息，并根据信息来设置标志位
 2 stateTree根据不同的标志位来进入到不同的受击状态（MoveHit还是TakeDamage）
 3 StateTree内部不同状态会执行不同的Task
 ```
@@ -73,7 +73,7 @@ FMassLookAtTask，修改的FMassLookAtFragment这个片段，
 3 在UMassStateTreeActivationProcessor执行execute的时候，会首先创建statetree，然后执行StateTreeExecutionContext.Start方法
 4 在start方法中，会执行一遍statetree，如果走到了Wander节点中
 5 首先执行FMassZoneGraphFindWanderTarget这个Task，简单说就是通过entity位置设置WanderTargetLocation供给给其他Task使用
-6 然后执行FHTMassZoneGraphPathFollowTask这个Task，这个Task会设置MoveTarget,ShortPath,CacheLane这三个
+6 然后执行FMassZoneGraphPathFollowTask这个Task，这个Task会设置MoveTarget,ShortPath,CacheLane这三个
 ```
 ### 2 FMassZoneGraphFindWanderTarget
 ```cpp
@@ -142,7 +142,7 @@ EStateTreeRunStatus FMassZoneGraphFindWanderTarget::EnterState(
 ```
 ### 3 FHTMassZoneGraphPathFollowTask
 ```cpp
-EStateTreeRunStatus FHTMassZoneGraphPathFollowTask::EnterState(
+EStateTreeRunStatus FMassZoneGraphPathFollowTask::EnterState(
 	FStateTreeExecutionContext& Context, 
 	const FStateTreeTransitionResult& Transition) const
 {
@@ -154,7 +154,7 @@ EStateTreeRunStatus FHTMassZoneGraphPathFollowTask::EnterState(
 	return EStateTreeRunStatus::Running;
 }
 
-bool FHTMassZoneGraphPathFollowTask::RequestPath(
+bool FMassZoneGraphPathFollowTask::RequestPath(
 	FMassStateTreeExecutionContext& Context, 
 	const FMassZoneGraphTargetLocation& RequestedTargetLocation) const
 {
@@ -477,17 +477,17 @@ bool UMassCrowdSubsystem::SetLaneState(const FZoneGraphLaneHandle LaneHandle, EC
 ```
 # 5 SmartObject
 ```cpp
-1 在StateTree的FHTMassFindSmartObjectTask::Tick方法中，会通过FindCandidatesAsync方法创建一个entity，通过pushCommond来添加FMassSmartObjectLaneLocationRequestFragment和FMassSmartObjectRequestResultFragment
+1 在StateTree的FMassFindSmartObjectTask::Tick方法中，会通过FindCandidatesAsync方法创建一个entity，通过pushCommond来添加FMassSmartObjectLaneLocationRequestFragment和FMassSmartObjectRequestResultFragment
 2 UMassSmartObjectCandidatesFinderProcessor 这个根据Request，在场景中查找SO，找到了就记录到FMassSmartObjectRequestResultFragment中
-3 如果在Processor填充了ResultFragment，下次在FHTMassFindSmartObjectTask::Tick方法里就会使用ResultFragment里的Candidate，作为statetree中的OUT变量供给其他Task
-4 OUT有值后，就会进入SmartObjects节点，在这个节点里会通过FHTMassClaimSmartObjectTask这个来输出So的Slot
-5 有了SO的Slot后，会进入GetSmartObjectTarget节点，节点里通过FHTMassFindSmartObjectNavTargetTask来找到Slot的位置输出
-6 有了Slot位置后，进入FindSmartObjectPath节点，节点里通过FHTMassNavMeshCalculatePathTask来计算出Path，在异步计算Path的时候，会先进入WaitForPathReady的叶子节点
-7 有了Path后，进入ReachSmartObjectTarget节点，节点里通过FHTMassFollowPathTask移动
+3 如果在Processor填充了ResultFragment，下次在FMassFindSmartObjectTask::Tick方法里就会使用ResultFragment里的Candidate，作为statetree中的OUT变量供给其他Task
+4 OUT有值后，就会进入SmartObjects节点，在这个节点里会通过FMassClaimSmartObjectTask这个来输出So的Slot
+5 有了SO的Slot后，会进入GetSmartObjectTarget节点，节点里通过FMassFindSmartObjectNavTargetTask来找到Slot的位置输出
+6 有了Slot位置后，进入FindSmartObjectPath节点，节点里通过FMassNavMeshCalculatePathTask来计算出Path，在异步计算Path的时候，会先进入WaitForPathReady的叶子节点
+7 有了Path后，进入ReachSmartObjectTarget节点，节点里通过FMassFollowPathTask移动
 8 移动完成后，进入UseSmartObject，节点里通过FMassUseSmartObjectTask来StartUsingSmartObject
-9 使用SO结束后，进入GetBackToRoadTarget节点，节点里通过FHTMassGetNearestLaneBackTargetTask来执行FindNearestLane方法找到距离Slot位置最近的lane上的最近点
-10 找到lane上最近点后，进入FindBackToRoadPath节点，通过FHTMassNavMeshCalculatePathTask计算回到lane上最近点的Path
-11 找到回到lane的Path后，进入ReachBackToRoadTarget节点，通过FHTMassFollowPathTask移动
+9 使用SO结束后，进入GetBackToRoadTarget节点，节点里通过FMassGetNearestLaneBackTargetTask来执行FindNearestLane方法找到距离Slot位置最近的lane上的最近点
+10 找到lane上最近点后，进入FindBackToRoadPath节点，通过FMassNavMeshCalculatePathTask计算回到lane上最近点的Path
+11 找到回到lane的Path后，进入ReachBackToRoadTarget节点，通过FMassFollowPathTask移动
 12 移动完成后回到Idling节点，重新SelectState
 ```
 
@@ -508,18 +508,18 @@ Root
 
 # 6 打伞
 ```cpp 
-1 在行人entity中添加WeatherFragment，UHTCrowdWeatherProcessor在execute中获取当前天气，如果雨天雪天通过commond的方式让entity播放montage，并给entity身上添加WeatherTag
-2 ISM的打伞表现是通过UHTCrowdAdditionalVisualizationProcessor改变的，这个Processor在WeatherTag添加后执行
+1 在行人entity中添加WeatherFragment，UCrowdWeatherProcessor在execute中获取当前天气，如果雨天雪天通过commond的方式让entity播放montage，并给entity身上添加WeatherTag
+2 ISM的打伞表现是通过UCrowdAdditionalVisualizationProcessor改变的，这个Processor在WeatherTag添加后执行
 ```
 1 UHTCrowdAdditionalVisualizationTrait
 ```cpp
 1 通过UMassRepresentationSubsystem来创建出ISMComp，并返回Handle
-2 把FHTCrowdAdditionalParametersSharedFragment通过AddConstSharedFragment添加到ConstShared中
+2 把FCrowdAdditionalParametersSharedFragment通过AddConstSharedFragment添加到ConstShared中
 ```
 2 UHTCrowdAdditionalInitializer
 ```cpp
-1 是一个ObserveProcessor，观察的FHTCrowdAdditionalVisualizationFragment的添加
-2 初始化FHTCrowdAdditionalVisualizationFragment，根据概率选择伞的模型，是否带伞
+1 是一个ObserveProcessor，观察的FCrowdAdditionalVisualizationFragment的添加
+2 初始化FCrowdAdditionalVisualizationFragment，根据概率选择伞的模型，是否带伞
 ```
 3 UHTCrowdAdditionalVisualizationProcessor
 ```cpp

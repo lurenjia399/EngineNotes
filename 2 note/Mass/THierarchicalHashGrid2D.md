@@ -115,7 +115,7 @@ void Query(const FBox& Bounds, OutT& OutResults) const
 ```cpp
 THierarchicalHashGrid2D 最适合:
   - 大量、体量相近、持续移动的 agent
-  在近似平面的世界里做邻域/重叠查询——这正是它在 Mass 里的用途(你这个文件 HTMassHashGridSubsystem 就是 MassCrowd 用的)。典型:人群避让、感知邻居查询、SmartObject 就近检索、AI 群体的空间索引。
+  在近似平面的世界里做邻域/重叠查询——这正是它在 Mass 里的用途(你这个文件 MassHashGridSubsystem 就是 MassCrowd 用的)。典型:人群避让、感知邻居查询、SmartObject 就近检索、AI 群体的空间索引。
   - 更新极其频繁(每帧成千上万个体在动)、需要 O(1) 增删移。
   - 世界很大甚至无界、不想预设 bounds。
   - Z 方向不重要(角色基本贴地)。

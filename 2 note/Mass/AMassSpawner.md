@@ -156,7 +156,7 @@ void AMassSpawner::SpawnGeneratedEntities(
 # UMassEntitySpawnDataGeneratorBase
 生成器
 ```cpp
-void UHTMassTrainSpawnDataGenerator::Generate(
+void UMassTrainSpawnDataGenerator::Generate(
 	UObject& QueryOwner, 
 	TConstArrayView<FMassSpawnedEntityType> EntityTypes, 
 	int32 Count,
@@ -168,14 +168,14 @@ void UHTMassTrainSpawnDataGenerator::Generate(
 		return;
 	}
 	
-	AHTMassTrainSpawner* OwnerTrainSpawner = Cast<AHTMassTrainSpawner>(&QueryOwner);
+	AMassTrainSpawner* OwnerTrainSpawner = Cast<AMassTrainSpawner>(&QueryOwner);
 	if (!OwnerTrainSpawner)
 	{
 		return;
 	}
 	
-	UHTZoneGraphPathQuerySubsystem* ZoneGraphPathQuerySubsystem = 
-		World->GetSubsystem<UHTZoneGraphPathQuerySubsystem>();
+	UZoneGraphPathQuerySubsystem* ZoneGraphPathQuerySubsystem = 
+		World->GetSubsystem<UZoneGraphPathQuerySubsystem>();
 	if (!ZoneGraphPathQuerySubsystem)
 	{
 		return;
@@ -231,7 +231,7 @@ void UHTMassTrainSpawnDataGenerator::Generate(
 			Res.PostSpawnProcessors.Add(
 				UMassTrafficUpdateVelocityProcessor::StaticClass());
 			Res.PostSpawnProcessors.Add(
-				UHTMassTrafficMarkVehicleInitProcessor::StaticClass());
+				UMassTrafficMarkVehicleInitProcessor::StaticClass());
 
 			Res.SpawnData.InitializeAs<FMassTrafficVehiclesSpawnData>();
 			Res.SpawnData.GetMutable<
