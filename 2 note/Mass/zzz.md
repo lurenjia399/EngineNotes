@@ -48,7 +48,7 @@
 ```
 
 1 MoveHit（在移动中收到攻击）
-会执行两个StateTask，FHTCrowdCharacterMassStandTask
+会执行两个StateTask，FCrowdCharacterMassStandTask
 ```cpp
 1 通过这个Task，创建一个新的MoveTarget
 2 在SteerToMoveTargetProcessor中处理MoveTarget，计算出SteerVelocity
@@ -140,7 +140,7 @@ EStateTreeRunStatus FMassZoneGraphFindWanderTarget::EnterState(
 	}
 }
 ```
-### 3 FHTMassZoneGraphPathFollowTask
+### 3 FMassZoneGraphPathFollowTask
 ```cpp
 EStateTreeRunStatus FMassZoneGraphPathFollowTask::EnterState(
 	FStateTreeExecutionContext& Context, 
@@ -511,17 +511,17 @@ Root
 1 在行人entity中添加WeatherFragment，UCrowdWeatherProcessor在execute中获取当前天气，如果雨天雪天通过commond的方式让entity播放montage，并给entity身上添加WeatherTag
 2 ISM的打伞表现是通过UCrowdAdditionalVisualizationProcessor改变的，这个Processor在WeatherTag添加后执行
 ```
-1 UHTCrowdAdditionalVisualizationTrait
+1 UCrowdAdditionalVisualizationTrait
 ```cpp
 1 通过UMassRepresentationSubsystem来创建出ISMComp，并返回Handle
 2 把FCrowdAdditionalParametersSharedFragment通过AddConstSharedFragment添加到ConstShared中
 ```
-2 UHTCrowdAdditionalInitializer
+2 UCrowdAdditionalInitializer
 ```cpp
 1 是一个ObserveProcessor，观察的FCrowdAdditionalVisualizationFragment的添加
 2 初始化FCrowdAdditionalVisualizationFragment，根据概率选择伞的模型，是否带伞
 ```
-3 UHTCrowdAdditionalVisualizationProcessor
+3 UCrowdAdditionalVisualizationProcessor
 ```cpp
 1 这个里面通过给ISM数组的AddBatchedTransform方法，来在更新伞ISM的位置，并更新伞的ISM中的CustomData来更新动画数据，通过读取AnimToTexture得来的
 ```
