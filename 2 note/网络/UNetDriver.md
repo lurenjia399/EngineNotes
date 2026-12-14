@@ -6,7 +6,10 @@ void UNetDriver::TickFlush(float DeltaSeconds)
 	// 是服务器的NetDriver && 有客户端连接 && 没有关闭复制Actor功能
 	if (IsServer() && ClientConnections.Num() > 0 && !bSkipServerReplicateActors)
 	{
-		// 
+		/*
+		1 MapChangedGroupIds是一个Map，key是Actor，value是GroupID。在服务器上ActorA的GroupID是1，可能意思就是ActorA在房间1中。
+		2 RefreshChannelRelevantTime方法有两个作用，
+		*/
 		for (auto It = MapChangedGroupIds.CreateIterator(); It; ++It)
 		{
 			if (It.Key().IsValid())
