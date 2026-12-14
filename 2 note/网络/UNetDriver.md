@@ -7,8 +7,10 @@ void UNetDriver::TickFlush(float DeltaSeconds)
 	if (IsServer() && ClientConnections.Num() > 0 && !bSkipServerReplicateActors)
 	{
 		/*
-		1 MapChangedGroupIds是一个Map，key是Actor，value是GroupID。在服务器上ActorA的GroupID是1，可能意思就是ActorA在房间1中。
-		2 RefreshChannelRelevantTime方法有两个作用，
+		1 MapChangedGroupIds是一个Map，key是Actor，value是GroupID。在服务器上ActorA的GroupID是1，可能意思就是ActorA在房间1中。MapChangedGroupIds的添加由```
+AActor::SetGroupId方法来触发，
+		2 RefreshChannelRelevantTime方法有两个作用，第一个是改变Actor的相关性时间，第二个是关掉和Actor组不同的ActorChannel
+		3 相关性时间改变为GetElapsedTime() - RelevantTimeout，能立刻触发相关性判断，判断为不相关，不相关就不会同步给其他玩家，其他玩家就看不到了。
 		*/
 		for (auto It = MapChangedGroupIds.CreateIterator(); It; ++It)
 		{
