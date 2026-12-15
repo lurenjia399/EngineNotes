@@ -3,7 +3,7 @@ class FWorldLocations
 {
 	// 位数组。表示哪些NetObject支持缓存世界位置
 	FNetBitArray ValidInfoIndexes;
-	// 位数组。表示NetObject的位置
+	// 位数组。表示哪些NetObject的位置信息改变了，Location或者CullDistance改变都算
 	FNetBitArray ObjectsWithDirtyInfo;
 	// 位数组。表示哪些NetObject需要频繁更新位置，在更新位置的时候脏对象和频繁对象都需要更新
 	FNetBitArray ObjectsRequiringFrequentWorldLocationUpdate;
