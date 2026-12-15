@@ -15,6 +15,8 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 	{
 		// 开始网络复制的操作，这里做些限制复制期间不支持的操作
 		Impl->StartPreSendUpdate();
+		
+		Impl->UpdateDirtyObjectList();
 	}
 }
 ```
