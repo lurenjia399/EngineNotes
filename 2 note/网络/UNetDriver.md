@@ -23,9 +23,7 @@ AActor::SetGroupId方法来触发，也就是设置Actor在哪个房间中。
 		}
 		MapChangedGroupIds.Empty();
 		
-		/*
-		1 使用了Iris就通过ReplicationSystem，没有使用就执行ServerReplicateActors
-		*/
+		// 如果使用了Iris系统就执行Iris系统的复制流程，如果没有就走传统的复制流程
 #if UE_WITH_IRIS	
 		if (ReplicationSystem)
 		{
@@ -39,6 +37,7 @@ AActor::SetGroupId方法来触发，也就是设置Actor在哪个房间中。
 			ServerReplicateActors(DeltaSeconds);
 		}
 	}
+	
 	// 在客户端并且由服务器的连接，执行NetUpdate
 #if UE_WITH_IRIS
 	else if (!IsServer() && ServerConnection != nullptr)
