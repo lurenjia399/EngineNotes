@@ -31,7 +31,6 @@ AActor::SetGroupId方法来触发，也就是设置Actor在哪个房间中。
 			UpdateIrisReplicationViews();
 			// 把移动确认或者位置修正发送回主客户端，在移动同步中，客户端会把移动包发送到服务器，服务器会进行验证，这里就是把验证结果发回客户端
 			SendClientMoveAdjustments();
-			
 			// 执行网络复制。UpdateIrisReplicationViews和SendClientMoveAdjustments方法在传统网络复制流程中，都会在ServerReplicateActors方法里执行，开启了Iris后就提出来了。
 			ReplicationSystem->NetUpdate(DeltaSeconds);
 		}
