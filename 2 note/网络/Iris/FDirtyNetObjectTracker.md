@@ -29,4 +29,24 @@ FGlobalDirtyNetObjectTracker::FPimpl* FGlobalDirtyNetObjectTracker::Instance =
 1 全局的GlobalDirtyNetObjectTracker，一个ue进程中可能有多个ReplicationSystem，这个全局Instance管理这所有的ReplicationSystem中的DirtyNetObjectTracker。
 2 在每个FDirtyNetObjectTracker的Init方法中，会把自己注册到Instance中。
 
+# ApplyGlobalDirtyObjectList
+```cpp
+void FDirtyNetObjectTracker::ApplyGlobalDirtyObjectList()
+{
+	// 从全局Tracker中获取到自己标记为脏的NetObject
+	const TSet<FNetHandle>& GlobalDirtyNetObjects=FGlobalDirtyNetObjectTracker
+		::GetDirtyNetObjects(GlobalDirtyTrackerPollHandle);
+	// 遍历DirtyNetObject
+	for (FNetHandle NetHandle : GlobalDirtyNetObjects)
+	{
+		const FInternalNetRefIndex NetObjectIndex = NetRefHandleManager
+			->GetInternalIndexFromNetHandle(NetHandle);
+		if (NetObjectIndex != FNetRefHandleManager::InvalidInternalIndex)
+		{
+			DirtyNetObjects.SetBit(NetObjectIndex);
+		}
+	}
+}
+```
+
 
