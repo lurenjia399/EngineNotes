@@ -17,3 +17,4 @@ class FWorldLocations
 	const UE::Net::Private::FNetRefHandleManager* NetRefHandleManager = nullptr;
 }
 ```
+1 这个结构就是用来缓存NetObject对象的位置信息，包括Location和CullDistance。
