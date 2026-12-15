@@ -33,14 +33,16 @@ FGlobalDirtyNetObjectTracker::FPimpl* FGlobalDirtyNetObjectTracker::Instance =
 ```cpp
 void FDirtyNetObjectTracker::ApplyGlobalDirtyObjectList()
 {
-	// 从全局Tracker中获取到自己标记为脏的NetObject
+	// 从全局Tracker中获取到自己标记为脏的NetObject的Handle
 	const TSet<FNetHandle>& GlobalDirtyNetObjects=FGlobalDirtyNetObjectTracker
 		::GetDirtyNetObjects(GlobalDirtyTrackerPollHandle);
-	// 遍历DirtyNetObject
+	// 遍历脏对象Handle
 	for (FNetHandle NetHandle : GlobalDirtyNetObjects)
 	{
+		// 从NetRefHandleManager中将脏对象Handle转换成藏对象索引
 		const FInternalNetRefIndex NetObjectIndex = NetRefHandleManager
 			->GetInternalIndexFromNetHandle(NetHandle);
+		// 
 		if (NetObjectIndex != FNetRefHandleManager::InvalidInternalIndex)
 		{
 			DirtyNetObjects.SetBit(NetObjectIndex);
