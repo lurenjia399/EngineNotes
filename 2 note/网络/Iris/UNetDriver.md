@@ -21,6 +21,7 @@ void UNetDriver::UpdateIrisReplicationViews() const
 {
 	if (IsServer())
 	{
+		// 遍历所有的客户端连接
 		for (UNetConnection* ClientConnection : ClientConnections)
 		{
 			AllConnections.Add(ClientConnection);
@@ -28,7 +29,9 @@ void UNetDriver::UpdateIrisReplicationViews() const
 			{
 				AllConnections.Add(Children);
 			}
+			// 更新连接上的ViewTarget，并创建新的FReplicationView
 			FillIrisReplicationViews(AllConnections, ReplicationView);
+			// 
 			ReplicationSystem->SetReplicationView(
 				ClientConnection->GetConnectionHandle().GetParentConnectionId(),
 				 ReplicationView);
