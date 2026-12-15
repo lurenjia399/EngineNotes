@@ -27,6 +27,7 @@ AActor::SetGroupId方法来触发，也就是设置Actor在哪个房间中。
 #if UE_WITH_IRIS	
 		if (ReplicationSystem)
 		{
+			// 更新服务器上ClientConnection的ViewTarget，并存入ReplicationSystem中
 			UpdateIrisReplicationViews();
 			SendClientMoveAdjustments();
 			ReplicationSystem->NetUpdate(DeltaSeconds);
