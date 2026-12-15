@@ -5,6 +5,7 @@ class FWorldLocations
 	FNetBitArray ValidInfoIndexes;
 	
 	FNetBitArray ObjectsWithDirtyInfo;
+	// 位数组。表示哪些NetObject需要频繁更新位置，在更新位置的时候脏对象和频繁对象都需要更新
 	FNetBitArray ObjectsRequiringFrequentWorldLocationUpdate;
 	FNetBitArray ReservedStorageSlot;
 	
