@@ -1,0 +1,16 @@
+# CreateReplicationSystem
+```cpp
+void UNetDriver::CreateReplicationSystem(bool bInitAsClient)
+{
+	const bool bBridgeClassExists = InitReplicationBridgeClass();
+	UEngineReplicationBridge*ReplicationBridge=NewObject<UEngineReplicationBridge>(
+		GetTransientPackage(), ReplicationBridgeClass);
+	if (ReplicationBridge)
+	{
+		ReplicationBridge->SetNetDriver(this);
+		SetReplicationSystem(
+			UE::Net::FReplicationSystemFactory::CreateReplicationSystem(Params));
+	}
+}
+```
+1 在NetDriver的InitBase方法中，会创建Iris系统相关的对象，比如UEngineReplicationBridge和UReplicationSystem。
