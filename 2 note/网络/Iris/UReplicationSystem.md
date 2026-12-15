@@ -17,7 +17,7 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->StartPreSendUpdate();
 		// 更新脏对象和累计脏对象的位数组
 		Impl->UpdateDirtyObjectList();
-		// 更新
+		// 更新脏对象和频繁更新对象的位置信息，包括Location，CullDistance
 		Impl->UpdateWorldLocations();
 	}
 }
