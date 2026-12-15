@@ -1,6 +1,3 @@
-```cpp
-
-```
 
 # QueueOrBatchTickTask
 ```cpp
