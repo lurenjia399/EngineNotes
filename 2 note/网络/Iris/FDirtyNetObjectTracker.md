@@ -4,6 +4,7 @@ class FDirtyNetObjectTracker
 {
 	FNetBitArray AccumulatedDirtyNetObjects;
 	FNetBitArray ForceNetUpdateObjects;
+	// 一个位数组。当前帧被标记为脏的NetObject
 	FNetBitArray DirtyNetObjects;
 
 	const FNetRefHandleManager* NetRefHandleManager = nullptr;
