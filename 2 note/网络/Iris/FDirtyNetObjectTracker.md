@@ -39,10 +39,10 @@ void FDirtyNetObjectTracker::ApplyGlobalDirtyObjectList()
 	// 遍历脏对象Handle
 	for (FNetHandle NetHandle : GlobalDirtyNetObjects)
 	{
-		// 从NetRefHandleManager中将脏对象Handle转换成藏对象索引
+		// 从NetRefHandleManager中将脏对象Handle转换成脏对象索引
 		const FInternalNetRefIndex NetObjectIndex = NetRefHandleManager
 			->GetInternalIndexFromNetHandle(NetHandle);
-		// 
+		// 在脏对象位数组中，把脏对象代表的位设为1
 		if (NetObjectIndex != FNetRefHandleManager::InvalidInternalIndex)
 		{
 			DirtyNetObjects.SetBit(NetObjectIndex);
@@ -50,5 +50,7 @@ void FDirtyNetObjectTracker::ApplyGlobalDirtyObjectList()
 	}
 }
 ```
+1 从全局Tracker中取出自己的脏对象数组
+2 把脏对象Handle转成脏对象Index，设置脏对象位数组中位置为1
 
 
