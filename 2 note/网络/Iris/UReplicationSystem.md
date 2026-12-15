@@ -10,10 +10,10 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 	// 收集所有有效的连接。ReplicatingConnections是ArrayView
 	const FNetBitArrayView& ReplicatingConnections = MakeNetBitArrayView(
 		Impl->ReplicationSystemInternal.GetConnections().GetValidConnections());
-	// 
+	// 在服务器下bAllowObjectReplication这个变量为true
 	if (bAllowObjectReplication)
 	{
-		
+		Impl->StartPreSendUpdate();
 	}
 }
 ```
