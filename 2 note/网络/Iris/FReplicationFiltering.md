@@ -18,7 +18,7 @@ class FReplicationFiltering
 	 * 1. 连接过滤状态存储池，由多个 Slot 组成。
 	 *    每个 Slot 存储一份 FPerObjectInfo，记录对应对象或组在所有连接上的过滤状态。
 	 *    每个 Slot 占用 PerObjectInfoStorageCountPerItem 个 uint32。
-	 *    每个 Bit 对应一个 ConnectionId，1 表示 Allow，0 表示 Disallow。
+	 *    每个 Bit 对应一个连接，1 表示不过滤，0 表示需要过滤。
 	 * 2. Slot 可以对应一个 NetObject（例如 Actor）。
 	 *    记录该对象是否允许复制给指定连接。
 	 * 3. Slot 可以对应一个 Group（例如房间）。
