@@ -6,7 +6,8 @@ class FReplicationFiltering
 	
 	// key是Object的索引，
 	/*
-	1 key是Object的索引。
+	1 key是Object的索引。可以看作是有一个巨大的池子，把所有支持网络同步的对象都添加到池子中，每个对象的位置就是这个索引。这个池子就是CurrentFrameScopableInternalIndices。
+	2 value是
 	*/
 	TArray<PerObjectInfoIndexType> ObjectIndexToPerObjectInfoIndex;
 	// 每一个对象需要多少个uint32来表示所有连接的过滤信息。对象在不同连接中的状态可能不一致，所以需要表示所有连接。
