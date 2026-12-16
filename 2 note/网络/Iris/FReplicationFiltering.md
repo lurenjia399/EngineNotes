@@ -24,5 +24,9 @@ class FReplicationFiltering
 	FNetBitArray ExclusionFilterGroups;
 	// 包含过滤组。数组索引就是GroupInfos的索引。0表示不包含的，1表示包含的
 	FNetBitArray InclusionFilterGroups;
+	
+	
+	// 所有支持网络同步的对象，能够划分成多少个Word。就是 数量/32，每一个word是32位。
+	uint32 WordCountForObjectBitArrays = 0;
 };
 ```
