@@ -19,9 +19,9 @@ class FReplicationFiltering
 
 	
 	TArray<FPerGroupInfo> GroupInfos;
-
+	// 排除过滤组。0表示需要排除的，1表示不需要排除的
 	FNetBitArray ExclusionFilterGroups;
-
+	// 包含过滤组。0表示不包含的，1表示包含的
 	FNetBitArray InclusionFilterGroups;
 };
 ```
