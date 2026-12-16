@@ -7,5 +7,8 @@ class FReplicationFiltering
 	uint32 PerObjectInfoStorageCountPerItem = 0;
 	// 过滤状态池。所有对象的过滤状态就会存在这里。其中一位代表某个对象在某个连接上的过滤状态
 	TArray<uint32> PerObjectInfoStorage;
+	
+	// 每一位表示连接是否有效
+	FNetBitArray ValidConnections;
 };
 ```
