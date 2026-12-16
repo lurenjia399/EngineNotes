@@ -15,10 +15,12 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 	{
 		// 开始网络复制的操作，这里做些限制复制期间不支持的操作
 		Impl->StartPreSendUpdate();
-		// 更新脏对象和累计脏对象的位数组
+		// 更新这一帧的脏对象和累计脏对象
 		Impl->UpdateDirtyObjectList();
-		// 更新脏对象和频繁更新对象的位置信息，包括Location，CullDistance
+		// 更新这一帧脏对象和频繁更新对象的位置信息，包括Location，CullDistance
 		Impl->UpdateWorldLocations();
+		// 
+		Impl->UpdateFiltering();
 	}
 }
 ```
