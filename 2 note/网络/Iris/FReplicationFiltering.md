@@ -1,10 +1,9 @@
 ```cpp
 class FReplicationFiltering
 {
-	// 每一位表示连接是否有效
+	// 表示连接是否有效。每一位对应一个连接，0表示无效，1表示有效
 	FNetBitArray ValidConnections;
-	
-	// key是Object的索引，
+
 	/*
 	1 key是Object的索引。可以看作是有一个巨大的池子，把所有支持网络同步的对象都添加到池子中，每个对象的位置就是这个索引。这个池子就是CurrentFrameScopableInternalIndices。
 	2 value是过滤状态的索引。过滤状态池子就是PerObjectInfoStorage，
@@ -34,11 +33,11 @@ class FReplicationFiltering
 	FNetBitArray ObjectsWithPerObjectInfo;
 	
 	
-	// 组信息。每个元素中会记录使用的过滤状态索引，拿到这个索引就能从PerObjectInfoStorage中取出过滤状态
+	// 所有的组信息，由多个组组成，每个组都会存储Slot索引。
 	TArray<FPerGroupInfo> GroupInfos;
-	// 排除过滤组。数组索引就是GroupInfos的索引。0表示需要排除的，1表示不需要排除的
+	// 排除过滤组。每一个Bit对应一个组，0表示需要组需要排除，1表示组不需要排除的
 	FNetBitArray ExclusionFilterGroups;
-	// 包含过滤组。数组索引就是GroupInfos的索引。0表示不包含的，1表示包含的
+	// 包含过滤组。每一个Bit对应一个组，0表示组不包含的，1表示组包含的
 	FNetBitArray InclusionFilterGroups;
 	
 	
