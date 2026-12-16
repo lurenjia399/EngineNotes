@@ -12,8 +12,3 @@ class FReplicationFiltering
 	FNetBitArray ValidConnections;
 };
 ```
-
-# ResetRemovedConnections
-```cpp
-
-```
