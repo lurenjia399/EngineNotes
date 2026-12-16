@@ -4,7 +4,10 @@ class FReplicationFiltering
 	// 每一位表示连接是否有效
 	FNetBitArray ValidConnections;
 	
-	// key是Object的索引
+	// key是Object的索引，
+	/*
+	1 key是Object的索引。
+	*/
 	TArray<PerObjectInfoIndexType> ObjectIndexToPerObjectInfoIndex;
 	// 每一个对象需要多少个uint32来表示所有连接的过滤信息。对象在不同连接中的状态可能不一致，所以需要表示所有连接。
 	uint32 PerObjectInfoStorageCountForConnections = 0;
