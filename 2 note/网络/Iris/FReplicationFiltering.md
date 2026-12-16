@@ -21,6 +21,10 @@ class FReplicationFiltering
 	4 不同SubObject的过滤状态。每一位表示某个SubObject在某个连接上是否要过滤。
 	*/
 	TArray<uint32> PerObjectInfoStorage;
+	// 过滤状态池中，哪些过滤状态被使用
+	TArray<uint32> UsedPerObjectInfoStorage;
+	// 哪些对象有过滤状态。每一位对应一个对象，1表示此对象有过滤状态
+	FNetBitArray ObjectsWithPerObjectInfo;
 	
 	
 	// 组信息。每个元素中会记录使用的过滤状态索引，拿到这个索引就能从PerObjectInfoStorage中取出过滤状态
