@@ -8,7 +8,12 @@ class FReplicationFiltering
 	uint32 PerObjectInfoStorageCountForConnections = 0;
 	// 每个对象的完整过滤信息在PerObjectInfoStorage中实际占用多少个uint32。一般来说和PerObjectInfoStorageCountForConnections相等就行，但ue实现多3个，不知道为啥。
 	uint32 PerObjectInfoStorageCountPerItem = 0;
-	// 过滤状态池。所有对象的过滤状态就会存在这里。其中一位代表某个对象在某个连接上的过滤状态
+	/*
+	1 过滤状态池，所有的过滤状态都会存在里面。
+	2 不同Actor的过滤状态。每一位表示某个Actor在某个连接上是否要过滤。
+	3 不同Group的过滤状态。就是相当于房间对于不同连接的过滤状态。每一位表示某个房间在某个连接上是否要过滤。
+	4 不同SubObject的过滤状态。每一位表示某个SubObject在某个连接上是否要过滤。
+	*/
 	TArray<uint32> PerObjectInfoStorage;
 	
 
