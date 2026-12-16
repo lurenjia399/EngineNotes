@@ -10,9 +10,9 @@ class FReplicationFiltering
 	2 value是过滤状态的索引。过滤状态池子就是PerObjectInfoStorage，
 	*/
 	TArray<PerObjectInfoIndexType> ObjectIndexToPerObjectInfoIndex;
-	// 每一个对象需要多少个uint32来表示所有连接的过滤信息。对象在不同连接中的状态可能不一致，所以需要表示所有连接。
+	// 每一个对象需要多少个uint32来表示所有连接的过滤信息。对象在不同连接中的状态可能不一致，所以需要表示所有连接。如果是100个连接，那么这个值就是100/32 = 4。
 	uint32 PerObjectInfoStorageCountForConnections = 0;
-	// 每个对象的完整过滤信息在PerObjectInfoStorage中实际占用多少个uint32。一般来说和PerObjectInfoStorageCountForConnections相等就行，但ue实现多3个，不知道为啥。
+	// 每个对象的完整过滤信息在PerObjectInfoStorage中实际占用多少个uint32。就是一个槽位需要多少个uint32。如果是100个连接，那么这个值也是4。
 	uint32 PerObjectInfoStorageCountPerItem = 0;
 	/*
 	1 过滤状态池，所有的过滤状态都会存在里面。每一位表示对象在连接上是否能同步，1表示能同步。
