@@ -1,7 +1,7 @@
 ```cpp
 class FReplicationFiltering
 {
-	// 表示连接是否有效。每一位对应一个连接，0表示无效，1表示有效
+	// 表示连接是否有效。每个Bit对应一个连接，0表示无效，1表示有效
 	FNetBitArray ValidConnections;
 
 	/*
@@ -27,9 +27,9 @@ class FReplicationFiltering
 	 *    记录该子对象组对指定连接是否允许复制。
 	 */
 	TArray<uint32> PerObjectInfoStorage;
-	// 过滤状态池中，哪些槽位被使用。1就是槽位被使用，0就是槽位没被使用
+	// 使用记录。每个Bit对应一个Slot，1就是Slot被使用，0就是没被使用。
 	TArray<uint32> UsedPerObjectInfoStorage;
-	// 哪些对象有过滤状态。每一位对应一个对象，1表示此对象有过滤状态
+	// 哪些对象有单独的过滤状态。每个Bit对应一个对象，1表示此对象有过滤状态，0表示没有。
 	FNetBitArray ObjectsWithPerObjectInfo;
 	
 	
