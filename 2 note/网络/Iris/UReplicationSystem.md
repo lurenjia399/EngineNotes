@@ -22,6 +22,10 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		// 更新对象的过滤状态，就是对象是否要同步到哪些连接上
 		Impl->UpdateFiltering();
 		// PollAndCopy
+		/*
+		1 构建Poll列表。考虑脏对象，对象相关性，对象休眠，都通过放在Poll列表中
+		2 
+		*/
 		Impl->CallPreSendUpdate(DeltaSeconds);
 		
 	}
