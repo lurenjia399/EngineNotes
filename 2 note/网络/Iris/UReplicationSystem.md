@@ -21,6 +21,7 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->UpdateWorldLocations();
 		// 更新对象的过滤状态，就是对象是否要同步到哪些连接上
 		Impl->UpdateFiltering();
+		// PollAndCopy
 		Impl->CallPreSendUpdate(DeltaSeconds);
 		
 	}
