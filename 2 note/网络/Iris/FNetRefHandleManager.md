@@ -23,7 +23,7 @@ class FNetRefHandleManager
 	
 	// 当前帧对象的相关性。每个Bit对应一个对象，1是对象需要同步给某个连接所以是相关的
 	FNetBitArray RelevantObjectsInternalIndices;
-	
+	// 当前帧对象的休眠行。每个Bit对象一个对象，1是休眠，0是不休眠
 	FNetBitArray WantToBeDormantInternalIndices;
 }
 ```
