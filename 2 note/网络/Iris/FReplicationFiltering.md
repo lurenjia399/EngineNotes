@@ -45,7 +45,7 @@ class FReplicationFiltering
 	uint32 WordCountForObjectBitArrays = 0;
 	
 	FNetBitArray ObjectsWithDirtyConnectionFilter;
-	// 对象的OwnConne
+	// 对象的OwnConnectin改变了。每个Bit对应一个对象，1表示改变，0表示没变。
 	FNetBitArray ObjectsWithDirtyOwner;
 	
 	FNetBitArray DynamicFilterEnabledObjects;
