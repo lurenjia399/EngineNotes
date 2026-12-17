@@ -19,7 +19,7 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->UpdateDirtyObjectList();
 		// 更新这一帧脏对象和频繁更新对象的位置信息，包括Location，CullDistance
 		Impl->UpdateWorldLocations();
-		// 
+		// 更新对象的过滤状态，就是对象是否要同步到哪些连接上
 		Impl->UpdateFiltering();
 	}
 }
