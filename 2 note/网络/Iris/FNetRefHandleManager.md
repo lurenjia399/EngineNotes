@@ -12,7 +12,9 @@ class FNetRefHandleManager
 	};
 	*/
 	FScopeFrameData ScopeFrameData;
-	// 全局同步对象的数据池。key是对象索引，value是对象数据
+	// 可同步的对象池，池中存储的对象指针
+	TNetChunkedArray<TObjectPtr<UObject>> ReplicatedInstances;
+	// 全局同步对象的数据池。池中存储的是对象同步数据
 	TNetChunkedArray<FReplicatedObjectData> ReplicatedObjectData;
 	// 全局的支持网络同步的SubObject。每个Bit对应一个SubObject，1是同步，0是不同步。
 	FNetBitArray SubObjectInternalIndices;
@@ -22,8 +24,7 @@ class FNetRefHandleManager
 	FNetBitArray RelevantObjectsInternalIndices;
 	// 表示哪些对象需要执行PreUpdata。每个Bit对应一个对象，1是需要执行PreUpdate
 	FNetBitArray ObjectsWithPreUpdate;
-	// 可同步的对象池
-	TNetChunkedArray<TObjectPtr<UObject>> ReplicatedInstances;
+	
 	
 	
 	// 对象的休眠行。每个Bit对象一个对象，1是休眠，0是不休眠
