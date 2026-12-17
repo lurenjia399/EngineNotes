@@ -23,7 +23,7 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->UpdateFiltering();
 		// PollAndCopy
 		/*
-		1 构建Poll列表。考虑脏对象，对象相关性，对象休眠，都通过放在Poll列表中
+		1 构建Poll列表。考虑脏对象，对象相关性，对象休眠，Subobject，把通过的放在Poll列表中。
 		2 
 		*/
 		Impl->CallPreSendUpdate(DeltaSeconds);
