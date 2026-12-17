@@ -44,6 +44,7 @@ class FReplicationFiltering
 	// 所有支持网络同步的对象，能够划分成多少个Word。就是数量/32，每一个word是32位。
 	uint32 WordCountForObjectBitArrays = 0;
 	
+	// 对象的连接过滤状态改变了。每个Bit对应一个对象，1表示改变，0表示没变。
 	FNetBitArray ObjectsWithDirtyConnectionFilter;
 	// 对象的OwnConnectin改变了。每个Bit对应一个对象，1表示改变，0表示没变。
 	FNetBitArray ObjectsWithDirtyOwner;
