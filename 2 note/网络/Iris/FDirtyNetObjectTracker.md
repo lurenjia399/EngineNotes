@@ -2,8 +2,9 @@
 ```cpp
 class FDirtyNetObjectTracker
 {
-	// 一个位数组。当前帧和以前帧标记为脏的NetObject
+	// 当前帧和以前帧标记为脏的NetObject。每个Bit表示对象。1就是脏
 	FNetBitArray AccumulatedDirtyNetObjects;
+	// 需要强制Update的修啊ing。每个Bit表示对象
 	FNetBitArray ForceNetUpdateObjects;
 	// 一个位数组。当前帧被标记为脏的NetObject
 	FNetBitArray DirtyNetObjects;
