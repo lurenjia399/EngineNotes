@@ -17,5 +17,13 @@ class FNetRefHandleManager
 	
 	// 全局的支持网络同步的SubObject。每个Bit对应一个SubObject，1是同步，0是不同步。
 	FNetBitArray SubObjectInternalIndices;
+	
+	// 当前帧需要Poll的对象。每个Bit对应一个对象，1是需要Poll，0是不需要Poll。
+	FNetBitArray PolledObjectsInternalIndices;
+	
+	// 当前帧对象的相关性。每个Bit对应一个对象，1是对象需要同步给某个连接所以是相关的
+	FNetBitArray RelevantObjectsInternalIndices;
+	
+	FNetBitArray WantToBeDormantInternalIndices;
 }
 ```
