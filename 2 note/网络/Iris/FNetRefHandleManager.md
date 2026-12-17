@@ -22,6 +22,10 @@ class FNetRefHandleManager
 	FNetBitArray RelevantObjectsInternalIndices;
 	// 表示哪些对象需要执行PreUpdata。每个Bit对应一个对象，1是需要执行PreUpdate
 	FNetBitArray ObjectsWithPreUpdate;
+	// 可同步的对象池
+	TNetChunkedArray<TObjectPtr<UObject>> ReplicatedInstances;
+	
+	
 	// 对象的休眠行。每个Bit对象一个对象，1是休眠，0是不休眠
 	FNetBitArray WantToBeDormantInternalIndices;
 	// 想结束休眠的对象。每个Bit是一个对象，1是结束休眠需要立即Poll。通过NetFlushDormancy方法来设置为1
