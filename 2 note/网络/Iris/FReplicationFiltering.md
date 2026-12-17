@@ -45,12 +45,14 @@ class FReplicationFiltering
 	uint32 WordCountForObjectBitArrays = 0;
 	
 	FNetBitArray ObjectsWithDirtyConnectionFilter;
+	// 对象的OwnConne
 	FNetBitArray ObjectsWithDirtyOwner;
 	
 	FNetBitArray DynamicFilterEnabledObjects;
 	// 哪些对象需要动态过滤。每个Bit对应一个对象，1表示需要，0表示不需要。
 	FNetBitArray ObjectsRequiringDynamicFilterUpdate;
 	
+	// 表示对象只同步给OwnConnection。每个Bit对应一个对象，1表示只同步自己，0表示全同步。类似于bOnlyRelevantToOwner 这个变量的作用。
 	FNetBitArray ObjectsWithOwnerFilter;
 	// 记录每个对象属于哪个连接。key是对象索引，value是连接索引
 	TArray<uint16> ObjectIndexToOwningConnection;
