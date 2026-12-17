@@ -1,7 +1,7 @@
 ```cpp
 class FReplicationFiltering
 {
-	// 表示连接是否有效。每个Bit对应一个连接，0表示无效，1表示有效
+	// 表示连接是否有效。每个Bit对应一个连接，BitIndex表示连接索引，0表示无效，1表示有效
 	FNetBitArray ValidConnections;
 
 	/*
@@ -50,5 +50,9 @@ class FReplicationFiltering
 	FNetBitArray DynamicFilterEnabledObjects;
 	// 哪些对象需要动态过滤。每个Bit对应一个对象，1表示需要，0表示不需要。
 	FNetBitArray ObjectsRequiringDynamicFilterUpdate;
+	
+	FNetBitArray ObjectsWithOwnerFilter;
+	// 记录每个对象属于哪个连接。key是对象索引，value是连接索引
+	TArray<uint16> ObjectIndexToOwningConnection;
 };
 ```
