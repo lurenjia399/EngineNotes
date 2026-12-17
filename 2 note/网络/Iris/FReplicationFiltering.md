@@ -46,5 +46,9 @@ class FReplicationFiltering
 	
 	FNetBitArray ObjectsWithDirtyConnectionFilter;
 	FNetBitArray ObjectsWithDirtyOwner;
+	
+	FNetBitArray DynamicFilterEnabledObjects;
+	// 哪些对象需要动态过滤。每个Bit对应一个对象，1表示需要，0表示不需要。
+	FNetBitArray ObjectsRequiringDynamicFilterUpdate;
 };
 ```
