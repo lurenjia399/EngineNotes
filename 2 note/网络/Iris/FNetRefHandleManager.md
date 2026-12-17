@@ -12,6 +12,8 @@ class FNetRefHandleManager
 	};
 	*/
 	FScopeFrameData ScopeFrameData;
+	// 全局同步对象的数据池。key是对象索引，value是对象数据
+	TNetChunkedArray<FReplicatedObjectData> ReplicatedObjectData;
 	
 	// 全局的支持网络同步的SubObject。每个Bit对应一个SubObject，1是同步，0是不同步。
 	FNetBitArray SubObjectInternalIndices;
