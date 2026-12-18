@@ -73,4 +73,5 @@ bool FObjectReferenceCache::CreateObjectReferenceInternal(
 }
 ```
 
-1 在服务器上会创建
+1 在服务器上会创建新的NetRefhandle，FCachedNetObjectReference对象
+2 在客户端上如果是名称稳定的创建出空的NetRefhandle和FCachedNetObjectReference对象。如果不是名称稳定的直接返回false，不允许创建。
