@@ -23,8 +23,8 @@ bool FObjectReferenceCache::CreateObjectReferenceInternal(
 	const bool bIsStatic = !bIsDynamic;
 	/*
 	1 在客户端
-	2 动态的是不能主动生成新的NetRefHandle的
-	3 静态的可以根据Object的路径，生成新的NetRefHandle
+	2 动态的是不能主动生成新的FCachedNetObjectReference
+	3 静态的可以根据Object的路径，生成新的FCachedNetObjectReference，其中NetRefHandle是无效的。
 	4 客户端执行完这部分就会提前return，后续的内容都是服务器才执行
 	*/
 	if (!IsAuthority())
