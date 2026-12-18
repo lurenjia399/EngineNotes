@@ -45,8 +45,30 @@ bool FObjectReferenceCache::CreateObjectReferenceInternal(
 		}
 	}
 	
-	
+	// 创建出NetRefHandle
 	FNetRefHandle NetRefHandle = 
 		NetRefHandleManager->AllocateNetRefHandle(bIsStatic);
+	// 创建出CachedObject
+	FCachedNetObjectReference CachedObject;
+	CachedObject.Object = MakeWeakObjectPtr(const_cast<UObject*>(Object));
+	CachedObject.ObjectKey = Object;
+	CachedObject.NetRefHandle = NetRefHandle;
+	CachedObject.RelativePath = PathToken;
+	CachedObject.OuterNetRefHandle = 
+		CreateObjectReferenceHandle(Object->GetOuter());
+	CachedObject.bIsPackage = bIsStatic && !Object->GetOuter();
+	CachedObject.bNoLoad = !CanClientLoadObjectInternal(Object, bIsDynamic);
+	CachedObject.bIgnoreWhenMissing = !CachedObject.bNoLoad;
+	CachedObject.bIsPending = false;
+	CachedObject.bIsBroken = false;
+	
+	// 添加查找缓存
+	ReferenceHandleToCachedReference.Add(NetRefHandle, CachedObject);
+	ObjectToNetReferenceHandle.Add(Object, NetRefHandle);
+	
+	// 创建出FCachedNetObjectReference
+	OutReference = MakeNetObjectReference(CachedObject);
+	return true;
+	
 }
 ```
