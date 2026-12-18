@@ -1,0 +1,9 @@
+# StartReplicatingActor
+```cpp
+UE::Net::FNetRefHandle UEngineReplicationBridge::StartReplicatingActor(
+	AActor* Actor, // 需要收集信息的Actor
+	const FActorReplicationParams& ActorParams ) // 默认的参数
+{
+	
+}
+```
