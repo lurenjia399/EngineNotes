@@ -17,7 +17,9 @@ bool FObjectReferenceCache::CreateObjectReferenceInternal(
 	// 对象是否是名称稳定的
 	const bool bIsFullNameStableForNetworking = 
 		Object->IsFullNameStableForNetworking();
+	// 不是名称稳定的就认为是动态的
 	const bool bIsDynamic = !bIsFullNameStableForNetworking;
+	// 名称稳定的就认为是静态的
 	const bool bIsStatic = !bIsDynamic;
 }
 ```
