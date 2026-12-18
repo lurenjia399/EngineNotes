@@ -8,3 +8,15 @@ UE::Net::FNetRefHandle UEngineReplicationBridge::StartReplicatingActor(
 		Actor, RootObjectParams, ActorFactoryId);
 }
 ```
+
+# StartReplicatingRootObject
+```cpp
+UE::Net::FNetRefHandle UObjectReplicationBridge::StartReplicatingRootObject(
+	UObject* Instance, 
+	const FRootObjectReplicationParams& Params, 
+	UE::Net::FNetObjectFactoryId NetFactoryId)
+{
+	FNetRefHandle RefHandle = StartReplicatingNetObject(
+		Instance, Traits, NetFactoryId);
+}
+```
