@@ -74,7 +74,7 @@ void FNetRoleNetSerializer::Serialize(FNetSerializationContext& Context, const F
 	
 	// 拿到量化后的结果
 	const SourceType Value = *reinterpret_cast<const SourceType*>(Args.Source);
-	// 判断是否需要把AutonomousProxy改成SimulatedProxy，同步给非Owner的客户端时xu'yao
+	// 判断是否需要把AutonomousProxy改成SimulatedProxy，同步给非Owner的客户端时需要改成SimulatedProxy。
 	if (Context.GetInternalContext()->bDowngradeAutonomousProxyRole 
 		& (Value == Config->AutonomousProxyValue))
 	{
