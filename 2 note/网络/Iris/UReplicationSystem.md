@@ -25,6 +25,7 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		/*
 		1 构建Poll列表。考虑脏对象，对象相关性，对象休眠，Subobject，把通过的放在Poll列表中。
 		2 找到需要执行PreUpdate的对象，执行对象的CallPreReplication方法
+		3 
 		*/
 		Impl->CallPreSendUpdate(DeltaSeconds);
 		

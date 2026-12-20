@@ -1,4 +1,3 @@
-
 # PollAndCopy
 ```cpp
 void UObjectReplicationBridge::PollAndCopy(const UE::Net::FNetBitArrayView ObjectsConsideredForPolling)
