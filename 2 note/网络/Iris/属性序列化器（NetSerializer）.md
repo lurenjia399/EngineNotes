@@ -58,6 +58,11 @@ void FNetRoleNetSerializer::Quantize(FNetSerializationContext& Context, const FN
 	Private::FIntRangeNetSerializerBase<SourceType, ConfigType>
 		::Quantize(Context, Args);
 }
+void FNetRoleNetSerializer::Dequantize(FNetSerializationContext& Context, const FNetDequantizeArgs& Args)
+{
+	Private::FIntRangeNetSerializerBase<SourceType, ConfigType>
+		::Dequantize(Context, RoleSwappingArgs);
+}
 ```
 就是采用IntRange量化的方式。比如属性的范围是[100，107]，服务器上的值是103，量化的时候会写入103 - 100 = 3，客户端反量化的时候就用 3 + 100 = 103。这样网络数据流中就是3，肯定是比103所占用的位更少的。
 
