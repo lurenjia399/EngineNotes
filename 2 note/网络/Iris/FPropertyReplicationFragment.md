@@ -10,7 +10,7 @@ class FPropertyReplicationFragment : public FReplicationFragment
 	// 创建Fragment时候赋值的Descriptor，描述属性的布局，类型等各种信息
 	TRefCountPtr<const FReplicationStateDescriptor> ReplicationStateDescriptor;
 
-	// dang'q
+	// 当前的对象，在比较改变的时候，从Owner获取的数据值就是当前最新值
 	UObject* Owner;
 };
 
