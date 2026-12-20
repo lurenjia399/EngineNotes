@@ -51,3 +51,30 @@ struct FNetRoleNetSerializer
 	static FNetRoleNetSerializerConfig CachedConfig;
 };
 ```
+
+```cpp
+struct FNetRoleNetSerializerInfo : public FPropertyNetSerializerInfo
+{
+	virtual const FFieldClass* GetPropertyTypeClass() const override { return FByteProperty::StaticClass(); }
+	
+	virtual bool IsSupported(const FProperty* Property) const override
+	{ 
+		const FByteProperty* ByteProperty = CastFieldChecked<FByteProperty>(Property);
+		return PropertyNetSerializerInfo_ShouldUseNetRoleSerializer(ByteProperty);
+	}
+
+	virtual const FNetSerializer* GetNetSerializer(const FProperty* Property) const override { return &UE_NET_GET_SERIALIZER(FNetRoleNetSerializer); }
+
+	virtual bool CanUseDefaultConfig(const FProperty* Property) const override { return false; }
+
+	virtual FNetSerializerConfig* BuildNetSerializerConfig(void* NetSerializerConfigBuffer, const FProperty* Property) const override
+	{ 
+		FNetRoleNetSerializerConfig* Config = new (NetSerializerConfigBuffer) FNetRoleNetSerializerConfig();
+
+		PartialInitNetRoleSerializerConfig(*Config, CastFieldChecked<FByteProperty>(Property)->Enum);
+
+		return Config;
+	}
+};
+UE_NET_IMPLEMENT_NETSERIALIZER_INFO(FNetRoleNetSerializerInfo);
+```
