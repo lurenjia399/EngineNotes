@@ -51,7 +51,7 @@ struct FNetRoleNetSerializer
 	static FNetRoleNetSerializerConfig CachedConfig;
 };
 ```
-1 量化Quantize
+1 量化Quantize，反量化Dequantize
 ```cpp
 void FNetRoleNetSerializer::Quantize(FNetSerializationContext& Context, const FNetQuantizeArgs& Args)
 {
@@ -59,4 +59,4 @@ void FNetRoleNetSerializer::Quantize(FNetSerializationContext& Context, const FN
 		::Quantize(Context, Args);
 }
 ```
-就是采用IntRange量化的方式，
+就是采用IntRange量化的方式，属性的fan
