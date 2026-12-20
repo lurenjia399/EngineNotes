@@ -64,7 +64,7 @@ void FNetRoleNetSerializer::Dequantize(FNetSerializationContext& Context, const 
 		::Dequantize(Context, RoleSwappingArgs);
 }
 ```
-就是采用IntRange量化的方式。比如属性的范围是[100，107]，服务器上的值是103，量化的时候会写入103 - 100 = 3，客户端反量化的时候就用 3 + 100 = 103。量化的结果就是把103变成了3，但是没有改变存储的位数，也就是103是32位存储，3也是32位存储。
+就是采用IntRange量化的方式。比如属性的范围是[100，107]，服务器上的值是103，量化的时候会写入103 - 100 = 3，客户端反量化的时候就用 3 + 100 = 103。量化的结果就是把103变成了3，但是没有改变存储的位数，也就是103是四字节32位，3也是四字节32位。
 2 序列化Serialize，反序列化Deserialize
 ```cpp
 
