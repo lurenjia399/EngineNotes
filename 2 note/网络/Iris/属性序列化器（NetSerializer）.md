@@ -67,6 +67,27 @@ void FNetRoleNetSerializer::Dequantize(FNetSerializationContext& Context, const 
 就是采用IntRange量化的方式。比如属性的范围是[100，107]，服务器上的值是103，量化的时候会写入103 - 100 = 3，客户端反量化的时候就用 3 + 100 = 103。量化的结果就是把103变成了3，但是没有改变存储的位数，也就是103是四字节32位，3也是四字节32位。
 2 序列化Serialize，反序列化Deserialize
 ```cpp
-
+void FNetRoleNetSerializer::Serialize(FNetSerializationContext& Context, const FNetSerializeArgs& Args)
+{
+	const ConfigType* Config = static_cast<const ConfigType*>
+		(Args.NetSerializerConfig);
+	//
+	const SourceType Value = *reinterpret_cast<const SourceType*>(Args.Source);
+	
+	if (Context.GetInternalContext()->bDowngradeAutonomousProxyRole 
+		& (Value == Config->AutonomousProxyValue))
+	{
+		FNetSerializeArgs DowngradedRoleArgs = Args;
+		DowngradedRoleArgs.Source = NetSerializerValuePointer(&
+			Config->SimulatedProxyValue);
+		Private::FIntRangeNetSerializerBase<SourceType, ConfigType>
+			::Serialize(Context, DowngradedRoleArgs);
+	}
+	else
+	{
+		Private::FIntRangeNetSerializerBase<SourceType, ConfigType>
+			::Serialize(Context, Args);
+	}
+}
 ```
 
