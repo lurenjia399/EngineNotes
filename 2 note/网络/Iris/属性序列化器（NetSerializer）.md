@@ -53,5 +53,10 @@ struct FNetRoleNetSerializer
 ```
 1 量化Quantize
 ```cpp
-
+void FNetRoleNetSerializer::Quantize(FNetSerializationContext& Context, const FNetQuantizeArgs& Args)
+{
+	Private::FIntRangeNetSerializerBase<SourceType, ConfigType>
+		::Quantize(Context, Args);
+}
 ```
+就是采用IntRange量化的方式，
