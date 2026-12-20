@@ -71,9 +71,10 @@ void FNetRoleNetSerializer::Serialize(FNetSerializationContext& Context, const F
 {
 	const ConfigType* Config = static_cast<const ConfigType*>
 		(Args.NetSerializerConfig);
-	//
-	const SourceType Value = *reinterpret_cast<const SourceType*>(Args.Source);
 	
+	// 拿到量化后的结果
+	const SourceType Value = *reinterpret_cast<const SourceType*>(Args.Source);
+	// 判断是否需要把AutonomousProxy改成SimulatedProxy，同步给非Owner的客户端时xu'yao
 	if (Context.GetInternalContext()->bDowngradeAutonomousProxyRole 
 		& (Value == Config->AutonomousProxyValue))
 	{
