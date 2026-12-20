@@ -21,11 +21,10 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->UpdateWorldLocations();
 		// 更新对象的过滤状态，就是对象是否要同步到哪些连接上
 		Impl->UpdateFiltering();
-		// PollAndCopy
 		/*
 		1 构建Poll列表。考虑脏对象，对象相关性，对象休眠，Subobject，把通过的放在Poll列表中。
 		2 找到需要执行PreUpdate的对象，执行对象的CallPreReplication方法
-		3 
+		3 然后遍历Poll列表的对象，执行PollAndCopy方法
 		*/
 		Impl->CallPreSendUpdate(DeltaSeconds);
 		
