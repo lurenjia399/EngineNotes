@@ -91,5 +91,5 @@ void FNetRoleNetSerializer::Serialize(FNetSerializationContext& Context, const F
 	}
 }
 ```
-也是采用InitRange序列化的方式。量化的结果把103变成了3。属性的范围是[100,107]，所有的属性用3个Bit位就能表示，
+也是采用InitRange序列化的方式。量化的结果把103变成了3。属性的范围是[100,107]，所有的属性用3个Bit位就能表示，所以把量化结果3只会序列化3个Bit位到数据流中，这样同步的数据就变少了。
 
