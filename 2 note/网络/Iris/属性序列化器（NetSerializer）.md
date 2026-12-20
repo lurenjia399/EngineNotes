@@ -91,4 +91,5 @@ void FNetRoleNetSerializer::Serialize(FNetSerializationContext& Context, const F
 	}
 }
 ```
+也是采用InitRange序列化的方式。量化的结果把103变成了3。属性的范围是[100,107]，所有的属性用3个Bit位就能表示，
 
