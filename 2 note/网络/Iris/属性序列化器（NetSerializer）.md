@@ -24,5 +24,30 @@ bool FPropertyReplicationStateDescriptorBuilder::IsSupportedProperty(
 3 FPropertyNetSerializerInfo这个描述就指向了NetSerializer，也就是说每个属性都可以有一个对应的NetSerializer。
 # FNetRoleNetSerializer
 ```cpp
+struct FNetRoleNetSerializer
+{
+	static const uint32 Version = 0;
+	static constexpr bool bUseDefaultDelta = false;
 
+	typedef uint8 SourceType;
+	typedef uint8 QuantizedType;
+	typedef FNetRoleNetSerializerConfig ConfigType;
+
+	static void Serialize(FNetSerializationContext&,
+		const FNetSerializeArgs& Args);
+	static void Deserialize(FNetSerializationContext&, 
+		const FNetDeserializeArgs& Args);
+
+	static void Quantize(FNetSerializationContext&, 
+		const FNetQuantizeArgs& Args);
+	static void Dequantize(FNetSerializationContext&, 
+		const FNetDequantizeArgs& Args);
+
+	static bool IsEqual(FNetSerializationContext&, 
+		const FNetIsEqualArgs& Args);
+	static bool Validate(FNetSerializationContext&, 
+		const FNetValidateArgs& Args);
+
+	static FNetRoleNetSerializerConfig CachedConfig;
+};
 ```
