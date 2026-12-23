@@ -28,8 +28,8 @@ void FObjectPoller::ForcePollObject(FInternalNetRefIndex ObjectIndex)
 		// 已经标记为脏了
 		const bool bWasAlreadyDirty = DirtyObjectsThisFrame.IsBitSet(ObjectIndex);
 		/*
-		1 遍历InstanceProtocol管理的所有Fragment，然后遍历每个Fragment里ReplicatedState中记录的属性，每个属性拿上一次的值和这次的值比较，把是否有属性改变的结果返回。FPropertyReplicationState::PollPropertyValue这个就是核心属性比较方法（Index是属性索引，SrcValue是当前值，DstValue上一次的值）。
-		2 
+		1 遍历InstanceProtocol管理的所有Fragment，然后遍历每个Fragment里ReplicatedState中记录的属性，每个属性拿上一次的值和这次的值比较，把是否有属性改变的结果返回。FPropertyReplicationState::PollPropertyValue这个就是核心属性比较方法（Index是属性索引，SrcValue是当前值，DstValue上一次的值）。还会标记ChangeMask，就是通过位数组记录哪个属性改变了。
+		2 拷贝。拷贝当前值，用于下次比较改变。
 		*/
 		const bool bPollFoundDirty = FReplicationInstanceOperations::
 			PollAndCopyPropertyData(ObjectData.InstanceProtocol, PollOptions);
