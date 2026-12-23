@@ -22,9 +22,11 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		// 更新对象的过滤状态，就是对象是否要同步到哪些连接上
 		Impl->UpdateFiltering();
 		/*
-		1 构建Poll列表。考虑脏对象，对象相关性，对象休眠，Subobject，把通过的放在Poll列表中。
-		2 找到需要执行PreUpdate的对象，执行对象的CallPreReplication方法
-		3 然后遍历Poll列表的对象，执行PollAndCopy方法
+		1 筛选本帧需要 Poll 的对象
+		2 执行 Actor 的 PreReplication
+		3 比较属性
+		4 拷贝属性
+		5 标记脏数据
 		*/
 		Impl->CallPreSendUpdate(DeltaSeconds);
 		
