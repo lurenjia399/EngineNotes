@@ -27,11 +27,11 @@ void FObjectPoller::ForcePollObject(FInternalNetRefIndex ObjectIndex)
 	{
 		// 已经标记为脏了
 		const bool bWasAlreadyDirty = DirtyObjectsThisFrame.IsBitSet(ObjectIndex);
-		const bool bPollFoundDirty = FReplicationInstanceOperations::PollAndCopyPropertyData(ObjectData.InstanceProtocol, PollOptions);
+		const bool bPollFoundDirty = FReplicationInstanceOperations::
+			PollAndCopyPropertyData(ObjectData.InstanceProtocol, PollOptions);
+		// 已经标记为脏或者是属性改变了，就添加需要量化的标志
 		if (bWasAlreadyDirty || bPollFoundDirty)
 		{
-			UE_NET_IRIS_STATS_ADD_TIME_AND_COUNT_FOR_OBJECT(Timer, Poll, ObjectIndex);
-
 			DirtyObjectsToQuantize.SetBit(ObjectIndex);
 			DirtyObjectsThisFrame.SetBit(ObjectIndex);
 		}
