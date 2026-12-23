@@ -16,3 +16,15 @@ void FObjectPoller::PollAndCopyObjects(
 		});
 }
 ```
+
+# PreSendUpdate
+```cpp
+void UObjectReplicationBridge::PreSendUpdate()
+{
+	/*
+	1 构建需要Poll的列表
+	*/
+	FNetBitArrayView InitialPollListView(MakeNetBitArrayView(InitialPollList));
+	BuildPollList(InitialPollListView);
+}
+```
