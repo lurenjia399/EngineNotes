@@ -42,3 +42,4 @@ void FObjectPoller::ForcePollObject(FInternalNetRefIndex ObjectIndex)
 	}
 }
 ```
+1 对指定 NetObject 执行强制 PollAndCopy。遍历所有需要 Poll 的 Fragment，比较 UObject 当前属性值与 ReplicationState 缓存值，标记发生变化的属性并拷贝最新属性值。
