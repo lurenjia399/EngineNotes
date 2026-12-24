@@ -30,6 +30,8 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		*/
 		Impl->CallPreSendUpdate(DeltaSeconds);
 		
+		Impl->UpdateDirtyListPostPoll();
+		
 	}
 }
 ```
