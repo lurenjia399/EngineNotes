@@ -19,7 +19,7 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->UpdateDirtyObjectList();
 		// 更新这一帧脏对象和频繁更新对象的位置信息，包括Location，CullDistance
 		Impl->UpdateWorldLocations();
-		// 更新对象的过滤状态，就是对象是否要同步到哪些连接上
+		// 更新对象的过滤状态。哪些对象对哪些连接相关
 		Impl->UpdateFiltering();
 		/*
 		1 筛选本帧需要 Poll 的对象
@@ -31,7 +31,10 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->CallPreSendUpdate(DeltaSeconds);
 		// 把Poll过程中标记为脏的对象也加到AccumulatedDirtyNetObjects中
 		Impl->UpdateDirtyListPostPoll();
+		// 更新条件变化。哪些对象的复制条件发生了变化，需要重新检查
 		Impl->UpdateConditionals();
+		
+		Impl->QuantizeDirtyStateData();
 	}
 }
 ```
