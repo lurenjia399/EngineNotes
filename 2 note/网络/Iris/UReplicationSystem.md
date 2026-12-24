@@ -33,8 +33,10 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->UpdateDirtyListPostPoll();
 		// 更新条件变化。哪些对象的复制条件发生了变化，需要重新检查
 		Impl->UpdateConditionals();
-		
+		// 量化的操作，改变数据的组织方式
 		Impl->QuantizeDirtyStateData();
+		Impl->ProcessNetObjectAttachmentSendQueue(
+			FNetBlobManager::EProcessMode::ProcessObjectsGoingOutOfScope);
 	}
 }
 ```
