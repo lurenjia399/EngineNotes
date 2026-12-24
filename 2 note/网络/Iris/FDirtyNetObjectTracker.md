@@ -2,23 +2,12 @@
 ```cpp
 class FDirtyNetObjectTracker
 {
-	// 当前帧和以前帧标记为脏的NetObject。每个Bit表示对象。1就是脏
+	// 当累计记录从之前帧保留以及本帧新增的脏对象。每个Bit表示对象。1就是脏
 	FNetBitArray AccumulatedDirtyNetObjects;
 	// 需要强制Update的。每个Bit表示对象
 	FNetBitArray ForceNetUpdateObjects;
-	// 表示当前帧被标记为脏。每个Bit位表示对象是否为脏
+	// 记录本帧已知及 Poll 新发现的脏对象。每个Bit位表示对象是否为脏
 	FNetBitArray DirtyNetObjects;
-
-	const FNetRefHandleManager* NetRefHandleManager = nullptr;
-	
-	// 自己在全局Tracker中的Handle
-	FGlobalDirtyNetObjectTracker::FPollHandle GlobalDirtyTrackerPollHandle;
-
-	uint32 ReplicationSystemId;
-
-	uint32 NetObjectIdCount = 0;
-	
-	bool bShouldResetPolledGlobalDirtyTracker = false;
 };
 
 ```

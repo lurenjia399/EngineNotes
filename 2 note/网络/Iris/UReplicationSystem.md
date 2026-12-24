@@ -29,9 +29,9 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		5 标记脏数据
 		*/
 		Impl->CallPreSendUpdate(DeltaSeconds);
-		
+		// 把Poll过程中标记为脏的对象也加到AccumulatedDirtyNetObjects中
 		Impl->UpdateDirtyListPostPoll();
-		
+		Impl->UpdateConditionals();
 	}
 }
 ```
