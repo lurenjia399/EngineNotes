@@ -35,6 +35,7 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->UpdateConditionals();
 		// 量化的操作，改变数据的组织方式
 		Impl->QuantizeDirtyStateData();
+		
 		Impl->ProcessNetObjectAttachmentSendQueue(
 			FNetBlobManager::EProcessMode::ProcessObjectsGoingOutOfScope);
 	}
