@@ -4,9 +4,9 @@ class FDirtyNetObjectTracker
 {
 	// 当前帧和以前帧标记为脏的NetObject。每个Bit表示对象。1就是脏
 	FNetBitArray AccumulatedDirtyNetObjects;
-	// 需要强制Update的修啊ing。每个Bit表示对象
+	// 需要强制Update的。每个Bit表示对象
 	FNetBitArray ForceNetUpdateObjects;
-	// 一个位数组。当前帧被标记为脏的NetObject
+	// 表示当前帧被标记为脏。每个Bit位表示对象是否为脏
 	FNetBitArray DirtyNetObjects;
 
 	const FNetRefHandleManager* NetRefHandleManager = nullptr;
