@@ -1,2 +1,2 @@
 # GlobalScopableInternalIndices
-1 全局的ObjectScope，每一个位表示Object能都参与同步，拿Actor举例就是
+1 全局的ObjectScope，每一个位表示Object能都参与同步，就是通过StartReplicatingActor方法收集到Iris系统中的Object。
