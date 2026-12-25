@@ -10,3 +10,6 @@
 # PrevFrameScopableInternalIndices
 1 上一帧的ObjectScope，在每帧的结束复制当前帧的ObjectScope。存储在NetRefHandleManager类中。
 2 上一帧ObjectScope和当前帧ObjectScope进行比较，就能得出哪些对象是新加进来的，哪些是不需要同步的。
+
+# RelevantObjectsInternalIndices
+1 
