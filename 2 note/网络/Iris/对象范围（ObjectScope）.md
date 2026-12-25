@@ -1,5 +1,8 @@
 # GlobalScopableInternalIndices
-1 全局的ObjectScope，每一个位表示Object是否能参与同步。
+1 全局的ObjectScope，每一个位表示Object是否能参与同步。存储在NetRefHandleManager类中。
 2 通过StartReplicatingActor方法收集到Iris系统中的Object。能参与同步的对应的Bit位设为1。
 2 停止同步或者销毁对象，把对应Bit位设为0。
 
+# CurrentFrameScopableInternalIndices
+1 当前帧的ObjectScope，在每帧的开始会复制全局ObjectScope。存储在NetRefHandleManager类中。
+2 
