@@ -12,6 +12,8 @@ class FNetRefHandleManager
 	};
 	*/
 	FScopeFrameData ScopeFrameData;
+	// 全局ObjectScope。每个Bit对应一个对象是否可以参与同步，就是Replicate是否设置为true。
+	FNetBitArray GlobalScopableInternalIndices;
 	// 可同步的对象池，池中存储的对象指针
 	TNetChunkedArray<TObjectPtr<UObject>> ReplicatedInstances;
 	// 全局同步对象的数据池。池中存储的是对象同步数据
