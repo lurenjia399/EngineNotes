@@ -1,2 +1,5 @@
 # GlobalScopableInternalIndices
-1 全局的ObjectScope，每一个位表示Object能都参与同步，就是通过StartReplicatingActor方法收集到Iris系统中的Object。
+1 全局的ObjectScope，每一个位表示Object是否能参与同步。
+2 通过StartReplicatingActor方法收集到Iris系统中的Object。能参与同步的对应的Bit位设为1。
+2 停止同步或者销毁对象，把对应Bit位设为0。
+
