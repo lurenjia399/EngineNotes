@@ -1,2 +1,2 @@
 # GlobalScopableInternalIndices
-1 全局的ObjectScope，每一个位表示
+1 全局的ObjectScope，每一个位表示Object能都参与同步，拿Actor举例就是
