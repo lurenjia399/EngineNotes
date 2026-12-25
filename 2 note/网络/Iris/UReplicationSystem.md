@@ -35,7 +35,7 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		Impl->UpdateConditionals();
 		// 量化的操作，改变数据的组织方式
 		Impl->QuantizeDirtyStateData();
-		
+		// 对RPC的处理。RPC是作为ObjectAttachment存在
 		Impl->ProcessNetObjectAttachmentSendQueue(
 			FNetBlobManager::EProcessMode::ProcessObjectsGoingOutOfScope);
 	}
