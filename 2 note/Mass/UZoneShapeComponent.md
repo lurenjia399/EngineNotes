@@ -29,18 +29,6 @@
 	UPROPERTY(Category = Zone, EditAnywhere, BlueprintReadWrite, meta = (AllowPrivateAccess = "true", IncludeInHash))
 	FZoneGraphTagMask Tags;
 
-//#if HOTTA_ENGINE_MODIFY
-	/*It's Modify Lane Code.  Modify By ShiZhiYuan*/
-	UPROPERTY(Category = Zone, EditAnywhere, BlueprintReadWrite, meta = (AllowPrivateAccess = "true", IncludeInHash))
-	TMap<int32, FExtraLaneInfo> ExtraLaneInfos;
-//#endif
-
-//#if HOTTA_ENGINE_MODIFY
-	/*It's moving along the normal.  Modify By ShiZhiYuan*/
-	UPROPERTY(Category = Zone, EditAnywhere, BlueprintReadWrite, meta = (AllowPrivateAccess = "true", IncludeInHash))
-	float OffsetAlongNormal = 0.0f;
-//#endif
-
 	/*
 	1 如果spline的，就是第一个point和最后一个point组成一个ShapeConnector
 	2 如果Polygon的，就是所有的point组成一个ShapeConnector

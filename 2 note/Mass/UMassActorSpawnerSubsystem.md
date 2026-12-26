@@ -33,7 +33,6 @@ ESpawnRequestStatus UMassActorSpawnerSubsystem::ProcessSpawnRequest(
 	return SpawnRequest.SpawnStatus;
 }
 ```
-4 AgentComp上面会配置UMassAgentTransformSyncTrait这个，用来将mass位置同步到Actor位置
 
 # PoolActor实现
 1 

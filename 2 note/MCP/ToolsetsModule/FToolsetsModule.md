@@ -25,7 +25,6 @@ void FToolsetsModule::RegisterAllToolsets()
 	UToolsetRegistry::RegisterToolsetClass(UEditorAppToolset::StaticClass());
 	UToolsetRegistry::RegisterToolsetClass(UObjectToolset::StaticClass());
 	UToolsetRegistry::RegisterToolsetClass(UWidgetAnimationToolset::StaticClass());
-	UToolsetRegistry::RegisterToolsetClass(UTeachCloneToolset::StaticClass());
 }
 ```
 1 注册工具的方法，通过UToolsetRegistry::RegisterToolsetClass方法来注册工具
