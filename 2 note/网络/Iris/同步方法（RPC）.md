@@ -26,7 +26,6 @@ bool FNetBlobManager::SendUnicastRPC(
 	const void* Parameters, 
 	UE::Net::ENetObjectAttachmentSendPolicyFlags SendFlags)
 {
-	// 
 	AttachmentSendQueue.Enqueue(
 		ConnectionId, // 向哪个连接发送RPC
 		OwnerInfo.RootObjectIndex, // 执行RPC方法的Actor的Iris索引
@@ -34,6 +33,6 @@ bool FNetBlobManager::SendUnicastRPC(
 		reinterpret_cast<const TRefCountPtr<FNetObjectAttachment>&>(RPC), 
 		SendFlags);
 	return true;
-
 }
 ```
+1 SendUnicastRPC就是会重新组织信息，把信息放到AttachmentSendQueue队列中。
