@@ -12,4 +12,7 @@
 2 上一帧ObjectScope和当前帧ObjectScope进行比较，就能得出哪些对象是新加进来的，哪些是不需要同步的。
 
 # RelevantObjectsInternalIndices
-1 相关性的ObjectScope，每一个位表示对象
+1 相关性的ObjectScope，每一位表示对象对连接的相关行，只要有一个连接是相关的就为1，所有连接都不相关就为0。
+2 是在FReplicationFiltering::Filter方法的最后赋值。
+
+# 
