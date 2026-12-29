@@ -36,3 +36,12 @@ bool FNetBlobManager::SendUnicastRPC(
 }
 ```
 1 SendUnicastRPC就是会重新组织信息，把信息放到AttachmentSendQueue队列中。
+
+# 服务器Tick处理Attachment
+```cpp
+void FNetBlobManager::ProcessNetObjectAttachmentSendQueue(EProcessMode ProcessMode)
+{
+	AttachmentSendQueue.PrepareProcessQueue(Connections, NetRefHandleManager);
+	AttachmentSendQueue.ProcessQueue(ProcessMode);
+}
+```
