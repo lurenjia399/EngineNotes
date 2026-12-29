@@ -18,3 +18,27 @@ bool UReplicationSystem::SendRPC(
 }
 ```
 1 开启了Iris之后，在UNetDriver::ProcessRemoteFunction方法中会执行SendRPC方法，方法中就是会把RPC的一些信息收集到NetBlobManager里面，等Iris系统tick的时候统一处理。
+2 下面看下SendUnicastRPC
+```cpp
+bool FNetBlobManager::SendUnicastRPC(
+	uint32 ConnectionId, 
+	const FSendRPCContext& Context, 
+	const void* Parameters, 
+	UE::Net::ENetObjectAttachmentSendPolicyFlags SendFlags)
+{
+	FRPCOwner OwnerInfo;
+	if (!GetRPCOwner(OwnerInfo, Context))
+	{
+		return false;
+	}
+	RPC->SetNetObjectReference(OwnerInfo.CallerRef, OwnerInfo.TargetRef);
+	AttachmentSendQueue.Enqueue(
+		ConnectionId, 
+		OwnerInfo.RootObjectIndex, 
+		OwnerInfo.SubObjectIndex, 
+		reinterpret_cast<const TRefCountPtr<FNetObjectAttachment>&>(RPC), 
+		SendFlags);
+	return true;
+
+}
+```
