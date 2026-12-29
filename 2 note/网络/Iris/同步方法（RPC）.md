@@ -29,8 +29,6 @@ UNetDriver::ProcessRemoteFunction(
 				}
 			}
 		}
-
-		// If we are using Iris replication, we should never fall back on normal replication path
 		return;
 	}
 #endif // UE_WITH_IRIS
