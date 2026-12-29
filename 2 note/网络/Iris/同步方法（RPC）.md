@@ -26,16 +26,11 @@ bool FNetBlobManager::SendUnicastRPC(
 	const void* Parameters, 
 	UE::Net::ENetObjectAttachmentSendPolicyFlags SendFlags)
 {
-	FRPCOwner OwnerInfo;
-	if (!GetRPCOwner(OwnerInfo, Context))
-	{
-		return false;
-	}
-	RPC->SetNetObjectReference(OwnerInfo.CallerRef, OwnerInfo.TargetRef);
+	// 
 	AttachmentSendQueue.Enqueue(
-		ConnectionId, 
-		OwnerInfo.RootObjectIndex, 
-		OwnerInfo.SubObjectIndex, 
+		ConnectionId, // 向哪个连接发送RPC
+		OwnerInfo.RootObjectIndex, // 执行RPC方法的Actor的Iris索引
+		OwnerInfo.SubObjectIndex, // 执行RPC方法的SubObject的Iris索引
 		reinterpret_cast<const TRefCountPtr<FNetObjectAttachment>&>(RPC), 
 		SendFlags);
 	return true;
