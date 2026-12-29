@@ -41,7 +41,15 @@ bool FNetBlobManager::SendUnicastRPC(
 ```cpp
 void FNetBlobManager::ProcessNetObjectAttachmentSendQueue(EProcessMode ProcessMode)
 {
+	/*
+	1 赋值AttachmentsToObjectsGoingOutOfScope和AttachmentsToObjectsInScope两个位数组
+	2 AttachmentsToObjectsGoingOutOfScope。每个Bit位表示当前帧RPC的对象不能同步了。
+	3 AttachmentsToObjectsInScope。每个Bit位表示RPC对象可同步
+	*/
 	AttachmentSendQueue.PrepareProcessQueue(Connections, NetRefHandleManager);
+	/*
+	1 
+	*/
 	AttachmentSendQueue.ProcessQueue(ProcessMode);
 }
 ```
