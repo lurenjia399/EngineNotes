@@ -64,12 +64,17 @@ void FObjectPollFrequencyLimiter::Update(
 		*/
 		const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
 		const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
-		// Values0总共是128位，每8位减1，表示16个对象的实际同步间隔减一。
+		/*
+		1 Values0总共是128位，每8位减1，表示16个对象的实际同步间隔减一。
+		2 Values0总共是128位，每8位和255比较，相等的为255，不相等的为0。因为0减1等于255，所以255就意味着这次要进行Poll了。
+		3 MaskToUpdate0中等于255的选FramesBetweenUpdates0，不等于255的选Values0。意思就是当前需要Poll的对象更新同步间隔，不需要Poll的对象更新实际同步间隔。
+		*/
+		// 
 		Values0 = _mm_sub_epi8(Values0, One);
-		// Values0总共是128位，每8位和255比较，相等的为255，不相等的为0。因为0减1等于255，所以255就意味着这次要进行Poll了。
+		// 
 		const VectorRegisterInt MaskToUpdate0 = 
 			_mm_cmpeq_epi8(Values0, AllBitsSet);
-		// MaskToUpdate0中等于255的选FramesBetweenUpdates0，不等于255的选Values0。意思就是当前需要Poll的对象更新同步间隔，不需要Poll的对象更新实际同步间隔。
+		// 
 		Values0 = VectorIntSelect(MaskToUpdate0, FramesBetweenUpdates0, Values0);
 		// Values1就是处理[16,32)号对象，和Values0处理方式一样
 		Values1 = _mm_sub_epi8(Values1, One);
@@ -78,9 +83,10 @@ void FObjectPollFrequencyLimiter::Update(
 		// MaskToUpdate0总共是128位，按照每8位来执行movemask，把每8位的符号位提取出来。意思就是128位转换成16位，每一位表示每个对象是否需要Poll。但是ObjectsToPoll0是32位的，其中有16位是0。
 		const uint32 ObjectsToPoll0 = _mm_movemask_epi8(MaskToUpdate0);
 		const uint32 ObjectsToPoll1 = _mm_movemask_epi8(MaskToUpdate1);
-		// Values0是16个对象的
+		// 更新[0,16)对象的实际同步间隔
 		_mm_storeu_si128(
 			reinterpret_cast<__m128i*>(CountersData + 0U), Values0);
+		// 更新[16,32)对象的实际同步间隔
 		_mm_storeu_si128(reinterpret_cast<__m128i*>(
 			CountersData + 16U), Values1);
 	}
