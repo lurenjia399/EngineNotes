@@ -16,6 +16,15 @@ class FObjectPollFrequencyLimiter
 
 ```
 
+```cpp
+void FObjectPollFrequencyLimiter::Update(
+	const FNetBitArrayView& RelevantObjects, // 当前帧相关的NetObject
+	const FNetBitArrayView& DirtyObjects, // 当前帧标记为脏的NetObject
+	FNetBitArrayView& OutObjectsToPoll)
+{
+	++FrameIndex;
+}
+```
 
 ```cpp
 void FObjectPollFrequencyLimiter::SetPollFramePeriod(
