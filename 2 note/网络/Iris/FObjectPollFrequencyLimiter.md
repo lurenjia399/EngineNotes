@@ -32,6 +32,7 @@ void FObjectPollFrequencyLimiter::Update(
 	const VectorRegisterInt One = _mm_set1_epi8(char(1));
 	
 	/*
+	1 每遍历一次，就处理32个对象
 	*/
 	for (uint32 ObjectIndex = 0, ObjectEndIndex = MaxInternalHandle;
 			ObjectIndex <= ObjectEndIndex;
@@ -42,13 +43,14 @@ void FObjectPollFrequencyLimiter::Update(
 			++DirtyObjectsData, 
 			++ObjectsToPollData)
 		{
-			
+			// 如果32个对象都是不相关的，就continue跳过
 			const WordType ObjectsInScopeWord = *RelevantObjectsData;
 			if (!ObjectsInScopeWord)
 			{
 				continue;
 			}
 			
+			// 
 			VectorRegisterInt Values0 = _mm_loadu_si128(
 				reinterpret_cast<const __m128i*>(CountersData + 0U));
 			VectorRegisterInt Values1 = _mm_loadu_si128(
