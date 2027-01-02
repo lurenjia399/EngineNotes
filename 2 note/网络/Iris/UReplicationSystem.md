@@ -38,6 +38,10 @@ void UReplicationSystem::NetUpdate(float DeltaSeconds)
 		// 对RPC的处理。RPC是作为ObjectAttachment存在
 		Impl->ProcessNetObjectAttachmentSendQueue(
 			FNetBlobManager::EProcessMode::ProcessObjectsGoingOutOfScope);
+		Impl->UpdateObjectScopes();
+
+		// Propagate dirty changes to all connections
+		Impl->PropagateDirtyChanges();
 	}
 }
 ```
