@@ -51,12 +51,16 @@ void FObjectPollFrequencyLimiter::Update(
 			}
 			
 			/*
-			1 Values0是创建出
+			1 Values0是创建出16个对象的数据，就是0到15号对象的实际同步间隔
+			2 Values1是创建出16个对象的数据，就是16到31号对象的实际同步间隔
 			*/
 			VectorRegisterInt Values0 = _mm_loadu_si128(
 				reinterpret_cast<const __m128i*>(CountersData + 0U));
 			VectorRegisterInt Values1 = _mm_loadu_si128(
 				reinterpret_cast<const __m128i*>(CountersData + 16U));
+				
+				const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
+			const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
 		}
 }
 ```
