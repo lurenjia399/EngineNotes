@@ -31,14 +31,19 @@ void FObjectPollFrequencyLimiter::Update(
 	// 创建一个128位全1的寄数器
 	const VectorRegisterInt One = _mm_set1_epi8(char(1));
 	for (uint32 ObjectIndex = 0, ObjectEndIndex = MaxInternalHandle;
-			ObjectIndex <= ObjectEndIndex;// for循环比较条件，没有遍历完就继续
-			ObjectIndex += WordBitCount, // 一次循环过后，ObjectIndex增加
+			ObjectIndex <= ObjectEndIndex;
+			ObjectIndex += WordBitCount,
 			CountersData += WordBitCount, 
 			FramesBetweenUpdatesData += WordBitCount, 
 			++RelevantObjectsData, 
 			++DirtyObjectsData, 
 			++ObjectsToPollData)
 		{
+			VectorRegisterInt Values0 = _mm_loadu_si128(
+				reinterpret_cast<const __m128i*>(CountersData + 0U));
+			VectorRegisterInt Values1 = _mm_loadu_si128(
+				reinterpret_cast<const __m128i*>(CountersData + 16U));
+		}
 }
 ```
 
