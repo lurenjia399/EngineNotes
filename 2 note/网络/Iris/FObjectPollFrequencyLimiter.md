@@ -88,22 +88,10 @@ void FObjectPollFrequencyLimiter::Update(
 			CountersData + 16U), Values1);
 		// 合并[0,16)，[16,32)对象
 		const WordType ObjectsToPoll = (ObjectsToPoll1 << 16U) | ObjectsToPoll0;
+		// 标记位藏的对象
+		const WordType DirtyObjectWord = *DirtyObjectsData;
+		// 算出需要Poll的对象
+		*ObjectsToPollData = (ObjectsToPoll | DirtyObjectWord) & ObjectsInScopeWord;
 	}
-}
-```
-
-```cpp
-void FObjectPollFrequencyLimiter::SetPollFramePeriod(
-	FInternalNetRefIndex InternalIndex, // NetObject的索引
-	uint8 PollFramePeriod) // 同步的间隔，就是对象间隔多少Frame可以下一次Poll
-{
-	// 更新最大的索引
-	MaxInternalHandle = FPlatformMath::Max(MaxInternalHandle, InternalIndex);
-
-	// 缓存对象的同步间隔
-	FramesBetweenUpdates[InternalIndex] = PollFramePeriod;
-	// 
-	const uint8 FrameOffset = --FrameIndexOffsets[PollFramePeriod];
-	FrameCounters[InternalIndex] = static_cast<uint8>(uint32(~(FrameIndex + FrameOffset)) % uint32(PollFramePeriod + 1U));
 }
 ```
