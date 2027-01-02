@@ -78,7 +78,7 @@ void FObjectPollFrequencyLimiter::Update(
 		// MaskToUpdate0总共是128位，按照每8位来执行movemask，把每8位的符号位提取出来。意思就是128位转换成16位，每一位表示每个对象是否需要Poll。但是ObjectsToPoll0是32位的，其中有16位是0。
 		const uint32 ObjectsToPoll0 = _mm_movemask_epi8(MaskToUpdate0);
 		const uint32 ObjectsToPoll1 = _mm_movemask_epi8(MaskToUpdate1);
-		
+		// Values0是16个对象的
 		_mm_storeu_si128(
 			reinterpret_cast<__m128i*>(CountersData + 0U), Values0);
 		_mm_storeu_si128(reinterpret_cast<__m128i*>(
