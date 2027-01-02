@@ -15,3 +15,17 @@ class FObjectPollFrequencyLimiter
 };
 
 ```
+
+
+```cpp
+void FObjectPollFrequencyLimiter::SetPollFramePeriod(
+	FInternalNetRefIndex InternalIndex, // NetObject的索引
+	uint8 PollFramePeriod) // 同步的间隔，就是对象间隔多少Frame可以下一次Poll
+{
+	MaxInternalHandle = FPlatformMath::Max(MaxInternalHandle, InternalIndex);
+
+	FramesBetweenUpdates[InternalIndex] = PollFramePeriod;
+	const uint8 FrameOffset = --FrameIndexOffsets[PollFramePeriod];
+	FrameCounters[InternalIndex] = static_cast<uint8>(uint32(~(FrameIndex + FrameOffset)) % uint32(PollFramePeriod + 1U));
+}
+```
