@@ -58,9 +58,16 @@ void FObjectPollFrequencyLimiter::Update(
 				reinterpret_cast<const __m128i*>(CountersData + 0U));
 			VectorRegisterInt Values1 = _mm_loadu_si128(
 				reinterpret_cast<const __m128i*>(CountersData + 16U));
-				
-				const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
+			/*
+			1 FramesBetweenUpdates0是创建出16个对象的数据，就是0到15号对象的同步间隔
+			2 FramesBetweenUpdates1是创建出16个对象的数据，就是16到31号对象的同步间隔
+			*/
+			const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
 			const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
+			
+		Values1 = _mm_sub_epi8(Values1, One);
+		const VectorRegisterInt MaskToUpdate1 = _mm_cmpeq_epi8(Values1, AllBitsSet);
+		Values1 = VectorIntSelect(MaskToUpdate1, FramesBetweenUpdates1, Values1);
 		}
 }
 ```
