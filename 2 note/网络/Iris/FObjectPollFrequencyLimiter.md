@@ -66,11 +66,10 @@ void FObjectPollFrequencyLimiter::Update(
 			const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
 		// Values0总共是128位，每8位减1，表示16个对象的实际同步间隔减一。
 		Values0 = _mm_sub_epi8(Values0, One);
-		// 比较[0,16)范围的每个对象实际同步间隔是否等于255，不等于255就为0，等于255就为1。0减1是等于255的，所以255就意味着这次要进行Poll了。
-		// Values0总共是128位，每8位和255比较，相等的为255，不相等的为0。因为0减1等于255
+		// Values0总共是128位，每8位和255比较，相等的为255，不相等的为0。因为0减1等于255，所以255就意味着这次要进行Poll了。
 		const VectorRegisterInt MaskToUpdate0 = 
 			_mm_cmpeq_epi8(Values0, AllBitsSet);
-		// MaskToUpdate0中等于
+		// MaskToUpdate0中等于255的选FramesBetweenUpdates0，不等于255的选Values0。yi'si
 		Values0 = VectorIntSelect(MaskToUpdate0, FramesBetweenUpdates0, Values0);
 		}
 }
