@@ -23,6 +23,11 @@ void FObjectPollFrequencyLimiter::Update(
 	FNetBitArrayView& OutObjectsToPoll)
 {
 	++FrameIndex;
+	// 比较两个128位全零de
+	const VectorRegisterInt AllBitsSet = 
+		_mm_cmpeq_epi32(_mm_setzero_si128(), _mm_setzero_si128());
+		const VectorRegisterInt Zero = _mm_setzero_si128();
+		const VectorRegisterInt One = _mm_set1_epi8(char(1));
 }
 ```
 
