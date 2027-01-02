@@ -32,7 +32,7 @@ void FObjectPollFrequencyLimiter::Update(
 	const VectorRegisterInt One = _mm_set1_epi8(char(1));
 	for (uint32 ObjectIndex = 0, ObjectEndIndex = MaxInternalHandle;
 			ObjectIndex <= ObjectEndIndex;// for循环比较条件，没有遍历完就继续
-			ObjectIndex += WordBitCount, 
+			ObjectIndex += WordBitCount, // 一次循环过后，ObjectIndex增加
 			CountersData += WordBitCount, 
 			FramesBetweenUpdatesData += WordBitCount, 
 			++RelevantObjectsData, 
