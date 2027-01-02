@@ -15,7 +15,7 @@ class FObjectPollFrequencyLimiter
 };
 
 ```
-
+# Update
 ```cpp
 void FObjectPollFrequencyLimiter::Update(
 	const FNetBitArrayView& RelevantObjects, // 当前帧相关的NetObject
@@ -95,3 +95,5 @@ void FObjectPollFrequencyLimiter::Update(
 	}
 }
 ```
+1 根据对象的同步频率，来获取当前帧需要Poll的对象。
+2 把同步频率zhuan'huan'cheng
