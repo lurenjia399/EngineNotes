@@ -96,4 +96,5 @@ void FObjectPollFrequencyLimiter::Update(
 }
 ```
 1 根据对象的同步频率，来获取当前帧需要Poll的对象。
-2 把同步频率zhuan'huan'cheng
+2 把对象同步频率转换成，间隔多少帧Poll一次。到达后就标记需要Poll，没达到就更新间隔。
+3 
