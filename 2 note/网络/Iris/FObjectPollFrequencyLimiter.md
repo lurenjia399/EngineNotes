@@ -69,12 +69,9 @@ void FObjectPollFrequencyLimiter::Update(
 		2 Values0总共是128位，每8位和255比较，相等的为255，不相等的为0。因为0减1等于255，所以255就意味着这次要进行Poll了。
 		3 MaskToUpdate0中等于255的选FramesBetweenUpdates0，不等于255的选Values0。意思就是当前需要Poll的对象更新同步间隔，不需要Poll的对象更新实际同步间隔。
 		*/
-		// 
 		Values0 = _mm_sub_epi8(Values0, One);
-		// 
 		const VectorRegisterInt MaskToUpdate0 = 
 			_mm_cmpeq_epi8(Values0, AllBitsSet);
-		// 
 		Values0 = VectorIntSelect(MaskToUpdate0, FramesBetweenUpdates0, Values0);
 		// Values1就是处理[16,32)号对象，和Values0处理方式一样
 		Values1 = _mm_sub_epi8(Values1, One);
@@ -89,6 +86,8 @@ void FObjectPollFrequencyLimiter::Update(
 		// 更新[16,32)对象的实际同步间隔
 		_mm_storeu_si128(reinterpret_cast<__m128i*>(
 			CountersData + 16U), Values1);
+		// 合并[0,16)，[16,32)对象
+		const WordType ObjectsToPoll = (ObjectsToPoll1 << 16U) | ObjectsToPoll0;
 	}
 }
 ```
