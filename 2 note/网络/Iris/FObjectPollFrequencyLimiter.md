@@ -64,10 +64,10 @@ void FObjectPollFrequencyLimiter::Update(
 			*/
 			const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
 			const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
-			
-		Values1 = _mm_sub_epi8(Values1, One);
-		const VectorRegisterInt MaskToUpdate1 = _mm_cmpeq_epi8(Values1, AllBitsSet);
-		Values1 = VectorIntSelect(MaskToUpdate1, FramesBetweenUpdates1, Values1);
+		// [0,16)范围的对象时间同步间隔减1。
+		Values0 = _mm_sub_epi8(Values0, One);
+		const VectorRegisterInt MaskToUpdate0 = _mm_cmpeq_epi8(Values0, AllBitsSet);
+		Values0 = VectorIntSelect(MaskToUpdate0, FramesBetweenUpdates0, Values0);
 		}
 }
 ```
