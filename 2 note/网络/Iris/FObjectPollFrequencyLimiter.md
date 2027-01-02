@@ -51,22 +51,24 @@ void FObjectPollFrequencyLimiter::Update(
 			}
 			
 			/*
-			1 Values0是创建出16个对象的数据，就是0到15号对象的实际同步间隔
-			2 Values1是创建出16个对象的数据，就是16到31号对象的实际同步间隔
+			1 Values0是创建出16个对象的数据，就是[0,16)对象的实际同步间隔
+			2 Values1是创建出16个对象的数据，就是[16,32)号对象的实际同步间隔
 			*/
 			VectorRegisterInt Values0 = _mm_loadu_si128(
 				reinterpret_cast<const __m128i*>(CountersData + 0U));
 			VectorRegisterInt Values1 = _mm_loadu_si128(
 				reinterpret_cast<const __m128i*>(CountersData + 16U));
 			/*
-			1 FramesBetweenUpdates0是创建出16个对象的数据，就是0到15号对象的同步间隔
-			2 FramesBetweenUpdates1是创建出16个对象的数据，就是16到31号对象的同步间隔
+			1 FramesBetweenUpdates0是创建出16个对象的数据，就是[0,16)对象的同步间隔
+			2 FramesBetweenUpdates1是创建出16个对象的数据，就是[16,32)号对象的同步间隔
 			*/
 			const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
 			const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
 		// [0,16)范围的对象时间同步间隔减1。
 		Values0 = _mm_sub_epi8(Values0, One);
-		const VectorRegisterInt MaskToUpdate0 = _mm_cmpeq_epi8(Values0, AllBitsSet);
+		// 比较[0,16)范围的对象时间同步间隔
+		const VectorRegisterInt MaskToUpdate0 = 
+			_mm_cmpeq_epi8(Values0, AllBitsSet);
 		Values0 = VectorIntSelect(MaskToUpdate0, FramesBetweenUpdates0, Values0);
 		}
 }
