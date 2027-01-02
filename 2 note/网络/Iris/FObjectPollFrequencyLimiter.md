@@ -42,36 +42,43 @@ void FObjectPollFrequencyLimiter::Update(
 			++RelevantObjectsData, 
 			++DirtyObjectsData, 
 			++ObjectsToPollData)
+	{
+		// 如果32个对象都是不相关的，就continue跳过
+		const WordType ObjectsInScopeWord = *RelevantObjectsData;
+		if (!ObjectsInScopeWord)
 		{
-			// 如果32个对象都是不相关的，就continue跳过
-			const WordType ObjectsInScopeWord = *RelevantObjectsData;
-			if (!ObjectsInScopeWord)
-			{
-				continue;
-			}
-			
-			/*
-			1 Values0是创建出16个对象的数据，就是[0,16)对象的实际同步间隔
-			2 Values1是创建出16个对象的数据，就是[16,32)号对象的实际同步间隔
-			*/
-			VectorRegisterInt Values0 = _mm_loadu_si128(
-				reinterpret_cast<const __m128i*>(CountersData + 0U));
-			VectorRegisterInt Values1 = _mm_loadu_si128(
-				reinterpret_cast<const __m128i*>(CountersData + 16U));
-			/*
-			1 FramesBetweenUpdates0是创建出16个对象的数据，就是[0,16)对象的同步间隔
-			2 FramesBetweenUpdates1是创建出16个对象的数据，就是[16,32)号对象的同步间隔
-			*/
-			const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
-			const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
+			continue;
+		}
+		
+		/*
+		1 Values0是创建出16个对象的数据，就是[0,16)对象的实际同步间隔
+		2 Values1是创建出16个对象的数据，就是[16,32)号对象的实际同步间隔
+		*/
+		VectorRegisterInt Values0 = _mm_loadu_si128(
+			reinterpret_cast<const __m128i*>(CountersData + 0U));
+		VectorRegisterInt Values1 = _mm_loadu_si128(
+			reinterpret_cast<const __m128i*>(CountersData + 16U));
+		/*
+		1 FramesBetweenUpdates0是创建出16个对象的数据，就是[0,16)对象的同步间隔
+		2 FramesBetweenUpdates1是创建出16个对象的数据，就是[16,32)号对象的同步间隔
+		*/
+		const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
+		const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
 		// Values0总共是128位，每8位减1，表示16个对象的实际同步间隔减一。
 		Values0 = _mm_sub_epi8(Values0, One);
 		// Values0总共是128位，每8位和255比较，相等的为255，不相等的为0。因为0减1等于255，所以255就意味着这次要进行Poll了。
 		const VectorRegisterInt MaskToUpdate0 = 
 			_mm_cmpeq_epi8(Values0, AllBitsSet);
-		// MaskToUpdate0中等于255的选FramesBetweenUpdates0，不等于255的选Values0。yi'si
+		// MaskToUpdate0中等于255的选FramesBetweenUpdates0，不等于255的选Values0。意思就是当前需要Poll的对象更新同步间隔，不需要Poll的对象更新实际同步间隔。
 		Values0 = VectorIntSelect(MaskToUpdate0, FramesBetweenUpdates0, Values0);
-		}
+		// Values1就是处理[16,32)号对象，和Values0处理方式一样
+		Values1 = _mm_sub_epi8(Values1, One);
+		const VectorRegisterInt MaskToUpdate1 = _mm_cmpeq_epi8(Values1, AllBitsSet);
+		Values1 = VectorIntSelect(MaskToUpdate1, FramesBetweenUpdates1, Values1);
+		
+		const uint32 ObjectsToPoll0 = _mm_movemask_epi8(MaskToUpdate0);
+		const uint32 ObjectsToPoll1 = _mm_movemask_epi8(MaskToUpdate1);
+	}
 }
 ```
 
