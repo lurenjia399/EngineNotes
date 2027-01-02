@@ -23,12 +23,12 @@ void FObjectPollFrequencyLimiter::Update(
 	FNetBitArrayView& OutObjectsToPoll)
 {
 	++FrameIndex;
-	// 比较两个128位全零的寄数器。相等就为1，不相等就为0。所以AllBitsSet是一个128位全1的寄数器。
+	// 比较两个128位全零的寄存器。相等就为1，不相等就为0。所以AllBitsSet是一个128位全1的寄存器。
 	const VectorRegisterInt AllBitsSet = 
 		_mm_cmpeq_epi32(_mm_setzero_si128(), _mm_setzero_si128());
-	// 创建一个128位全0的寄数器
+	// 创建一个128位全0的寄存器
 	const VectorRegisterInt Zero = _mm_setzero_si128();
-	// 创建一个128位全1的寄数器
+	// 创建一个128位全1的寄存器
 	const VectorRegisterInt One = _mm_set1_epi8(char(1));
 	
 	/*
