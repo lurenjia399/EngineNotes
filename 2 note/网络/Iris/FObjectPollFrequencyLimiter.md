@@ -64,12 +64,12 @@ void FObjectPollFrequencyLimiter::Update(
 			*/
 			const VectorRegisterInt FramesBetweenUpdates0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 0U));
 			const VectorRegisterInt FramesBetweenUpdates1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(FramesBetweenUpdatesData + 16U));
-		// [0,16)范围的每个对象实际同步间隔减1。
+		// [0,16)范围的每个对象实际同步间隔减1。每8位代表一个对象。
 		Values0 = _mm_sub_epi8(Values0, One);
 		// 比较[0,16)范围的每个对象实际同步间隔是否等于255，不等于255就为0，等于255就为1。0减1是等于255的，所以255就意味着这次要进行Poll了。
 		const VectorRegisterInt MaskToUpdate0 = 
 			_mm_cmpeq_epi8(Values0, AllBitsSet);
-		// 
+		// MaskToUpdate0中等于
 		Values0 = VectorIntSelect(MaskToUpdate0, FramesBetweenUpdates0, Values0);
 		}
 }
