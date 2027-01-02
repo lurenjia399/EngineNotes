@@ -30,6 +30,9 @@ void FObjectPollFrequencyLimiter::Update(
 	const VectorRegisterInt Zero = _mm_setzero_si128();
 	// 创建一个128位全1的寄数器
 	const VectorRegisterInt One = _mm_set1_epi8(char(1));
+	
+	/*
+	*/
 	for (uint32 ObjectIndex = 0, ObjectEndIndex = MaxInternalHandle;
 			ObjectIndex <= ObjectEndIndex;
 			ObjectIndex += WordBitCount,
@@ -39,6 +42,13 @@ void FObjectPollFrequencyLimiter::Update(
 			++DirtyObjectsData, 
 			++ObjectsToPollData)
 		{
+			
+			const WordType ObjectsInScopeWord = *RelevantObjectsData;
+			if (!ObjectsInScopeWord)
+			{
+				continue;
+			}
+			
 			VectorRegisterInt Values0 = _mm_loadu_si128(
 				reinterpret_cast<const __m128i*>(CountersData + 0U));
 			VectorRegisterInt Values1 = _mm_loadu_si128(
