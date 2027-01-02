@@ -50,7 +50,9 @@ void FObjectPollFrequencyLimiter::Update(
 				continue;
 			}
 			
-			// 
+			/*
+			1 Values0是创建出
+			*/
 			VectorRegisterInt Values0 = _mm_loadu_si128(
 				reinterpret_cast<const __m128i*>(CountersData + 0U));
 			VectorRegisterInt Values1 = _mm_loadu_si128(
